@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Manual Técnico de Auditoría e Infraestructura</title>
+<meta name="author" content="Santiago Colmenares">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Sora:wght@600;700&display=swap">
+<style>:root {
+  --ink: #0a0a0a; --panel: #1a1a1a; --panel-alt: #212121; --line: #2f2f2f; --line-2: #454545;
+  --paper: #f8f9fa; --muted: #adb5bd; --violet: #6f42c1; --violet-deep: #593196; --violet-soft: #b197fc;
+  --ok: #5fd38d; --warn: #ffc069; --bad: #ff8a8a;
+}
+@page { size: 1920px 1080px; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--ink); color: var(--paper); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font: 400 21px/1.45 "IBM Plex Sans", sans-serif; }
+.page { position: relative; width: 1920px; height: 1080px; padding: 52px 96px 0; overflow: hidden; background: var(--ink); break-after: page; break-inside: avoid; }
+.page:last-of-type { break-after: auto; }
+h1, h2, h3, p, ol, dl, dd, figure { margin: 0; padding: 0; }
+code { font: 500 .86em/1.3 "IBM Plex Mono", monospace; color: var(--violet-soft); }
+small { font-size: .72em; font-weight: 400; }
+
+/* Encabezado y pie */
+.ph { position: relative; height: 158px; }
+.eyebrow { font: 500 19px/1.2 "IBM Plex Mono", monospace; color: var(--violet-soft); letter-spacing: 0; }
+.ph h2 { margin-top: 12px; font: 700 44px/1.15 "Sora", sans-serif; letter-spacing: -.02em; }
+.lede { margin-top: 10px; color: var(--muted); font-size: 22px; line-height: 1.35; max-width: 1560px; }
+.legend { position: absolute; top: 0; right: 0; display: flex; gap: 24px; font-size: 16px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.body { position: relative; height: 815px; }
+.pf { position: absolute; left: 96px; right: 96px; bottom: 26px; display: flex; justify-content: space-between; font: 400 15px/1 "IBM Plex Mono", monospace; color: #8f979f; }
+
+/* Formas del diagrama */
+.flow { display: block; overflow: visible; }
+.n-proc { fill: var(--panel); stroke: var(--line-2); stroke-width: 1.5; }
+.n-dec { fill: #241a38; stroke: var(--violet-soft); stroke-width: 1.5; }
+.n-io { fill: #15121d; stroke: var(--violet-soft); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.n-start { fill: var(--violet); }
+.n-end { fill: #2a2438; stroke: var(--violet-soft); stroke-width: 1.5; }
+.n-stop { fill: #141414; stroke: var(--line-2); stroke-width: 1.5; }
+.t-title { font: 600 18px/1 "IBM Plex Sans", sans-serif; fill: var(--paper); text-anchor: middle; dominant-baseline: central; }
+.t-stop { font-weight: 500; font-size: 17px; fill: #d5dade; }
+.t-code { font: 500 15px/1 "IBM Plex Mono", monospace; fill: #c7cdd3; text-anchor: middle; dominant-baseline: central; }
+.on-violet { fill: #fff; }
+.edge { fill: none; stroke: var(--violet-soft); stroke-width: 2; stroke-linejoin: round; }
+.edge.dash { stroke-dasharray: 6 5; }
+.lbl-bg { fill: var(--ink); }
+.lbl { font: 500 15px/1 "IBM Plex Mono", monospace; fill: var(--violet-soft); text-anchor: middle; dominant-baseline: central; }
+
+/* Tarjetas y datos */
+.cards { display: grid; gap: 20px; margin-top: 22px; }
+.cards.c4 { grid-template-columns: repeat(4, 1fr); }
+.cards.c3 { grid-template-columns: repeat(3, 1fr); }
+.card { padding: 16px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.card h3 { font: 500 17px/1.25 "IBM Plex Mono", monospace; color: var(--violet-soft); }
+.card p { margin-top: 6px; font-size: 18px; line-height: 1.38; color: #d5dade; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.tile { padding: 18px 22px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.tile strong { display: block; font: 700 54px/1.05 "Sora", sans-serif; letter-spacing: -.02em; }
+.tile strong small { font-size: 26px; color: var(--muted); font-weight: 600; letter-spacing: 0; }
+.tile span { display: block; margin-top: 6px; font-size: 18px; line-height: 1.3; color: var(--muted); }
+.note { margin-top: 14px; font-size: 18px; line-height: 1.42; color: var(--muted); }
+.note.wide { max-width: 1500px; }
+.tt { font: 600 20px/1.3 "IBM Plex Sans", sans-serif; color: var(--paper); margin-bottom: 12px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 24px; }
+.two.tight { margin-top: 0; gap: 36px; }
+.stack { display: grid; gap: 22px; align-content: start; }
+
+/* Estados */
+.st { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; font-size: 18px; white-space: nowrap; }
+.st i { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font: 700 15px/1 "IBM Plex Sans", sans-serif; color: var(--ink); }
+.st-ok { color: var(--ok); } .st-ok i { background: var(--ok); }
+.st-warn { color: var(--warn); } .st-warn i { background: var(--warn); }
+.st-bad { color: var(--bad); } .st-bad i { background: var(--bad); }
+.st-low { color: var(--muted); } .st-low i { background: var(--line-2); color: var(--paper); }
+
+/* Tablas */
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; vertical-align: top; }
+th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+thead th { font: 500 16px/1.25 "IBM Plex Mono", monospace; color: var(--muted); padding: 0 16px 10px 0; border-bottom: 1px solid var(--line-2); }
+tbody th { font-weight: 600; }
+tbody th, tbody td { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--line); }
+tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
+table th:last-child, table td:last-child { padding-right: 0; }
+
+table.audit { margin-top: 26px; font-size: 20px; }
+table.audit tbody th { width: 500px; }
+table.audit th:nth-child(2), table.audit td:nth-child(2) { width: 200px; }
+table.audit th:last-child { width: 96px; }
+table.audit tbody th, table.audit tbody td { padding-top: 15px; padding-bottom: 15px; }
+
+table.kv { font-size: 19px; }
+table.kv tbody th { width: 230px; color: var(--muted); font-weight: 500; }
+table.kv tbody th, table.kv tbody td { padding-top: 9px; padding-bottom: 9px; }
+table.kv.dep tbody th { width: 310px; color: var(--paper); font-weight: 600; }
+table.kv.deploy { margin-top: 20px; }
+table.kv.deploy tbody th { color: var(--paper); }
+table.kv.check tbody th { width: 300px; }
+table.kv.cause { margin-top: 34px; }
+table.kv.cause tbody th { width: 560px; color: var(--paper); font-weight: 600; }
+table.kv.cause tbody th code { font-weight: 500; }
+
+table.col { font-size: 19px; line-height: 1.38; }
+table.col tbody th { width: 280px; }
+table.col tbody th small { display: block; margin-top: 2px; color: var(--muted); font-size: 16px; font-weight: 400; }
+table.col tbody th, table.col tbody td { padding-top: 16px; padding-bottom: 16px; }
+table.col td:nth-child(2) { width: 250px; }
+table.col td:nth-child(3) { width: 560px; }
+table.col th:nth-child(4), table.col td:nth-child(4) { width: 80px; }
+table.col code { font-size: 16px; line-height: 1.75; }
+
+.arch { display: grid; grid-template-columns: 860px 800px; gap: 68px; }
+table.matrix { font-size: 19px; }
+table.matrix th:not(:first-child), table.matrix td { text-align: center; width: 112px; }
+table.matrix td { font-size: 20px; color: var(--violet-soft); }
+table.matrix tbody th, table.matrix tbody td { padding-top: 9px; padding-bottom: 9px; }
+table.matrix small { color: var(--muted); font-size: 15px; font-weight: 400; }
+.api { margin-top: 20px; padding: 14px 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; font-size: 19px; line-height: 1.75; }
+
+table.fn { font-size: 18px; line-height: 1.3; }
+table.fn caption { text-align: left; font: 600 20px/1.3 "IBM Plex Sans", sans-serif; margin-bottom: 10px; }
+table.fn tbody th, table.fn tbody td { padding-top: 8px; padding-bottom: 8px; }
+table.fn th:nth-child(2), table.fn td:nth-child(2), table.fn th:nth-child(3), table.fn td:nth-child(3) { width: 74px; }
+table.fn td:first-child { white-space: nowrap; width: 196px; }
+table.fn th:nth-child(3) { width: 92px; }
+table.fn code { font-size: 16px; }
+.row-bad th, .row-bad td { background: rgba(255, 138, 138, .08); }
+table.fn .row-bad td:first-child { padding-left: 8px; }
+
+table.lh { font-size: 19px; }
+table.lh tbody th, table.lh tbody td { padding-top: 10px; padding-bottom: 10px; vertical-align: middle; }
+table.lh tbody th { padding-left: 10px; width: 180px; }
+table.lh td.big { font: 700 28px/1 "Sora", sans-serif; }
+table.lh td.dim { color: var(--muted); white-space: nowrap; }
+table.lh thead th:first-child { padding-left: 10px; }
+.lh-ev { display: grid; grid-template-columns: 540px 540px 1fr; gap: 28px; margin-top: 22px; }
+.method .tt { margin-bottom: 6px; }
+.method table.kv { font-size: 17px; }
+.method table.kv tbody th { width: 134px; }
+.method table.kv tbody th, .method table.kv tbody td { padding-top: 6px; padding-bottom: 6px; }
+.method .note { margin-top: 8px; font-size: 16px; }
+
+/* Capturas */
+.shot { display: block; }
+.shot img { display: block; width: 100%; border: 1px solid var(--line-2); border-radius: 8px; }
+.shot figcaption { margin-top: 8px; font-size: 17px; color: var(--muted); }
+.shot.crop img { height: 468px; object-fit: cover; object-position: top left; }
+.lh-ev .shot img { height: 342px; object-fit: cover; object-position: top center; background: #fff; }
+
+/* Gantt */
+.gantt { display: block; overflow: visible; }
+.gantt .tick { stroke: var(--line-2); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.gantt .tick-t { font: 500 15px/1 "IBM Plex Mono", monospace; fill: var(--muted); }
+.gantt .row-t { font: 500 17px/1 "IBM Plex Sans", sans-serif; fill: var(--muted); dominant-baseline: central; }
+.gantt .bar { fill: var(--violet); }
+.gantt .bar-pause { fill: var(--panel-alt); stroke: var(--line-2); }
+.gantt .bar-t { font: 500 15px/1 "IBM Plex Mono", monospace; fill: #fff; text-anchor: middle; dominant-baseline: central; }
+.gantt .bar-out { font: 500 15px/1 "IBM Plex Mono", monospace; fill: var(--muted); dominant-baseline: central; }
+
+/* Métricas */
+.metrics { display: grid; grid-template-columns: 240px 520px 520px 1fr; gap: 28px; margin-top: 8px; }
+.m-names, .m-col { display: grid; grid-template-rows: 34px repeat(10, 58px); }
+.m-h { font: 500 16px/1.2 "IBM Plex Mono", monospace; color: var(--muted); }
+.m-names span:not(.m-h) { align-self: center; font-size: 20px; font-weight: 500; }
+.mrow { display: flex; align-items: center; gap: 12px; }
+.m-bar { flex: 1; height: 20px; }
+.m-bar i { display: block; height: 100%; min-width: 3px; background: #6c7380; border-radius: 0 4px 4px 0; }
+.m-bar i.hi { background: var(--violet-soft); }
+.m-val { width: 72px; text-align: right; font: 500 18px/1 "IBM Plex Mono", monospace; }
+.m-side { display: grid; gap: 18px; align-content: start; padding-top: 34px; }
+.m-side .tile strong { font-size: 44px; }
+.legend-inline { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 17px; color: var(--muted); }
+.legend-inline i { display: inline-block; width: 18px; height: 12px; border-radius: 2px; background: #6c7380; margin-left: 18px; }
+.legend-inline i:first-child { margin-left: 0; }
+.legend-inline i.hi { background: var(--violet-soft); }
+
+/* Git */
+.git { display: grid; grid-template-columns: 720px 1fr; gap: 56px; margin-top: 6px; }
+.timeline { list-style: none; position: relative; padding-left: 34px; }
+.timeline::before { content: ""; position: absolute; left: 7px; top: 12px; bottom: 60px; width: 2px; background: var(--violet); }
+.timeline li { position: relative; padding-bottom: 24px; }
+.timeline li::before { content: ""; position: absolute; left: -34px; top: 7px; width: 16px; height: 16px; border-radius: 50%; background: var(--violet-soft); border: 3px solid var(--ink); }
+.tl-h { display: flex; gap: 14px; align-items: baseline; font-size: 17px; color: var(--muted); }
+.timeline strong { display: inline-block; margin-top: 2px; font: 600 23px/1.25 "Sora", sans-serif; }
+.diff { margin-left: 14px; font: 500 16px/1 "IBM Plex Mono", monospace; color: var(--muted); }
+.timeline p { font-size: 19px; color: #d5dade; }
+
+/* Vercel */
+.steps { margin: 0; padding-left: 28px; font-size: 20px; line-height: 1.42; }
+.steps li { margin-bottom: 14px; padding-left: 6px; }
+.vercel-shot img { display: block; max-width: 100%; max-height: 780px; margin: 0 auto; border: 1px solid var(--line-2); border-radius: 8px; }
+.if-vercel { display: none; }
+.has-vercel .if-vercel { display: inline; }
+.has-vercel .vercel-shot.if-vercel { display: block; }
+.has-vercel .if-no-vercel { display: none; }
+.has-vercel .if-no-vercel-row { display: none; }
+.vercel-shot { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+.has-vercel .vercel-shot { position: static; width: auto; height: auto; opacity: 1; }
+
+/* Causas */
+.causes { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
+.bars { display: grid; gap: 12px; }
+.bar-row { display: grid; grid-template-columns: 150px 1fr 76px; gap: 14px; align-items: center; font-size: 19px; }
+.bar-track { height: 22px; }
+.bar-track i { display: block; height: 100%; min-width: 3px; background: #6c7380; border-radius: 0 4px 4px 0; }
+.bar-track i.hi { background: var(--violet-soft); }
+.bar-val { text-align: right; font: 500 18px/1 "IBM Plex Mono", monospace; }
+
+/* Plan */
+table.plan { font-size: 19px; line-height: 1.34; }
+table.plan tbody th, table.plan tbody td { padding-top: 13px; padding-bottom: 13px; }
+table.plan td:first-child { width: 130px; }
+table.plan tbody th { width: 370px; }
+table.plan td:nth-child(3) { width: 540px; }
+
+/* Portada */
+.cover { padding: 0; }
+.cover-bg { position: absolute; inset: 0; width: 1920px; height: 1080px; object-fit: cover; }
+.cover-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(10,10,10,.97) 0%, rgba(10,10,10,.9) 46%, rgba(10,10,10,.28) 100%); }
+.cover-in { position: absolute; left: 96px; top: 150px; width: 1240px; }
+.cover .eyebrow { font-size: 22px; }
+.cover h1 { margin-top: 24px; font: 700 88px/1.08 "Sora", sans-serif; letter-spacing: -.025em; }
+.cover-sub { margin-top: 28px; font-size: 30px; color: var(--muted); }
+.cover-meta { display: grid; grid-template-columns: repeat(2, auto); justify-content: start; gap: 22px 64px; margin-top: 76px; }
+.cover-meta dt { font: 500 17px/1.3 "IBM Plex Mono", monospace; color: var(--violet-soft); }
+.cover-meta dd { margin-top: 4px; font-size: 22px; }
+
+.tiles.slim { grid-template-columns: repeat(4, 1fr); margin-top: 22px; }
+.tiles.slim .tile { display: flex; align-items: baseline; gap: 14px; padding: 12px 20px; }
+.tiles.slim .tile strong { font-size: 34px; white-space: nowrap; }
+.tiles.slim .tile span { margin-top: 0; font-size: 17px; }
+table.audit { font-size: 22px; }
+table.audit tbody th, table.audit tbody td { padding-top: 19px; padding-bottom: 19px; }
+table.audit tbody th { width: 540px; }
+.page .kv { font-size: 20px; }
+table.kv tbody th, table.kv tbody td { padding-top: 11px; padding-bottom: 11px; }
+table.col { font-size: 21px; }
+table.col code { font-size: 18px; }
+table.col tbody th, table.col tbody td { padding-top: 22px; padding-bottom: 22px; }
+table.col td:nth-child(3) { width: 600px; }
+.arch .note { font-size: 17px; margin-top: 8px; }
+.arch + .cards { margin-top: 14px; }
+.arch .api { margin-top: 12px; padding: 8px 18px; font-size: 18px; }
+table.matrix tbody th, table.matrix tbody td { padding-top: 7px; padding-bottom: 7px; }
+table.fn { font-size: 20px; }
+table.fn code { font-size: 18px; }
+table.fn tbody th, table.fn tbody td { padding-top: 11px; padding-bottom: 11px; }
+table.fn td:first-child { width: 216px; }
+.stack table.fn tbody th, .stack table.fn tbody td { padding-top: 8px; padding-bottom: 8px; }
+.stack table.fn { font-size: 19px; }
+.stack { gap: 16px; }
+.m-names, .m-col { grid-template-rows: 34px repeat(10, 66px); }
+.timeline li { padding-bottom: 30px; }
+.timeline::before { display: none; }
+.timeline li:not(:last-child)::after { content: ""; position: absolute; left: -27px; top: 22px; bottom: -8px; width: 2px; background: var(--violet); }
+.git .shot img { height: 498px; object-fit: cover; object-position: top; }
+.git + .tiles { margin-top: 16px; }
+table.kv.deploy tbody th { width: 340px; }
+table.kv.deploy { margin-top: 12px; font-size: 19px; }
+table.kv.deploy tbody th, table.kv.deploy tbody td { padding-top: 8px; padding-bottom: 8px; }
+.shot.crop img { height: 440px; }
+.lh-ev .shot img { height: auto; object-fit: fill; }
+.live { display: grid; grid-template-columns: 1fr 520px 520px; gap: 28px; margin-top: 34px; }
+.live .shot img { height: 292px; object-fit: cover; object-position: top; }
+.causes .bars { gap: 16px; }
+.bar-track { height: 26px; }
+table.kv.cause { margin-top: 28px; }
+.causes + table + .cards { margin-top: 24px; }
+.note.wide { margin-top: 16px; }
+table.plan { font-size: 21px; }
+table.plan tbody th, table.plan tbody td { padding-top: 19px; padding-bottom: 19px; }
+table.plan tbody th { width: 400px; }
+table.plan td:nth-child(3) { width: 560px; }
+.cover-in { top: 214px; }
+.cover-shade { background: linear-gradient(90deg, rgba(10,10,10,.95) 0%, rgba(10,10,10,.78) 52%, rgba(10,10,10,.08) 100%); }
+.gantt .bar-out { font-size: 16px; }
+</style>
+</head>
+<body>
+<section class="page cover">
+  <img class="cover-bg" src="evidencia/cover-bg.png" alt="">
+  <div class="cover-shade"></div>
+  <div class="cover-in">
+    <p class="eyebrow">Auditoría técnica · Portafolio web</p>
+    <h1>Manual Técnico de Auditoría e Infraestructura</h1>
+    <p class="cover-sub">Portafolio de ingeniería multimedia de Santiago Colmenares</p>
+    <dl class="cover-meta">
+      <div><dt>Fecha de auditoría</dt><dd>1 de noviembre de 2026</dd></div>
+      <div><dt>Versión auditada</dt><dd>version 1.2 · commit 6ba3a74</dd></div>
+      <div><dt>Sitio publicado</dt><dd>colmenaressan27.github.io/PaginawebPersonal</dd></div>
+      <div><dt>Repositorio</dt><dd>github.com/colmenaressan27/PaginawebPersonal</dd></div>
+    </dl>
+  </div>
+</section>
+<section class="page ">
+  <header class="ph">
+    <p class="eyebrow">01 · Dictamen</p>
+    <h2><span class="if-no-vercel">Cuatro requisitos cumplen y dos necesitan acción</span><span class="if-vercel">Cinco requisitos cumplen y uno necesita acción</span></h2>
+    <p class="lede">Cada resultado se comprobó contra el código, el repositorio o el sitio publicado el 1 de noviembre de 2026.</p>
+    
+  </header>
+  <div class="body"><div class="tiles">
+    <article class="tile"><strong>89<small>/100</small></strong><span>Lighthouse móvil en Inicio</span></article>
+    <article class="tile"><strong>74<small>/100</small></strong><span>Lighthouse móvil en Pixelteca</span></article>
+    <article class="tile"><strong>14<small>/14</small></strong><span>Archivos publicados idénticos al local (SHA-256)</span></article>
+    <article class="tile"><strong>28.919</strong><span>Líneas de JavaScript propio auditadas</span></article>
+  </div>
+  <table class="audit"><thead><tr><th>Requisito</th><th>Estado</th><th>Resultado verificado</th><th class="num">Página</th></tr></thead><tbody>
+  <tr><th>Diagrama de flujo: animación</th><td><span class="st st-ok"><i>✓</i>Cumple</span></td><td>Tres bucles trazados desde el código: scroll, WebGL y Pixelteca.</td><td class="num">4–6</td></tr><tr><th>Diagrama de flujo: detección de colisiones</th><td><span class="st st-ok"><i>✓</i>Cumple</span></td><td>Rayo del cursor en el sitio y cinco técnicas en los juegos, con referencia a la línea.</td><td class="num">7–9</td></tr><tr><th>Arquitectura de funciones en JavaScript</th><td><span class="st st-ok"><i>✓</i>Cumple</span></td><td>4 módulos del sitio y 39 funciones con nombre, inventariadas por análisis del AST.</td><td class="num">10–13</td></tr><tr><th>Control de versiones con Git y GitHub</th><td><span class="st st-ok"><i>✓</i>Cumple</span></td><td>4 commits en un repositorio público; la copia local coincide con origin/main.</td><td class="num">14–15</td></tr><tr><th>Panel de despliegue en Vercel</th><td><span class="if-no-vercel"><span class="st st-bad"><i>✕</i>Sin evidencia</span></span><span class="if-vercel"><span class="st st-ok"><i>✓</i>Adjunto</span></span></td><td><span class="if-no-vercel">El sitio se publica en GitHub Pages; no se encontró ningún proyecto de Vercel asociado.</span><span class="if-vercel">Captura del panel de Vercel adjunta en la página 16.</span></td><td class="num">16</td></tr><tr><th>Lighthouse móvil, mínimo 85/100</th><td><span class="st st-warn"><i>!</i>Parcial</span></td><td>Inicio 89, Notas 92 y Contacto 92 cumplen. Pixelteca obtiene 74.</td><td class="num">17–18</td></tr>
+  </tbody></table></div>
+  <footer class="pf"><span>Manual Técnico de Auditoría e Infraestructura</span><span>Santiago Colmenares · commit 6ba3a74</span><span>2 / 19</span></footer>
+</section>
+<section class="page ">
+  <header class="ph">
+    <p class="eyebrow">02 · Infraestructura</p>
+    <h2>El sitio se publica sin servidor propio ni paso de compilación</h2>
+    <p class="lede">No hay <code>package.json</code> ni empaquetador: HTML, CSS y JavaScript llegan a producción tal como están en el repositorio.</p>
+    
+  </header>
+  <div class="body"><svg class="flow" viewBox="0 0 1728 188" width="1728" height="188" role="img">
+    <defs><marker id="m6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b197fc"/></marker></defs>
+    <path class="edge " d="M280 94 L362 94" marker-end="url(#m6)"/><path class="edge " d="M642 94 L724 94" marker-end="url(#m6)"/><path class="edge " d="M1004 94 L1086 94" marker-end="url(#m6)"/><path class="edge " d="M1366 94 L1448 94" marker-end="url(#m6)"/><rect class="n-start" x="0" y="34" width="280" height="120" rx="60"/><text class="t-title on-violet " x="140" y="72">Equipo local</text><text class="t-code on-violet" x="140" y="97.5" xml:space="preserve">VS Code · Git</text><text class="t-code on-violet" x="140" y="117.5" xml:space="preserve">rama main</text><rect class="n-proc" x="362" y="34" width="280" height="120" rx="10"/><text class="t-title  " x="502" y="72">GitHub</text><text class="t-code " x="502" y="97.5" xml:space="preserve">repositorio público</text><text class="t-code " x="502" y="117.5" xml:space="preserve">PaginawebPersonal</text><rect class="n-proc" x="724" y="34" width="280" height="120" rx="10"/><text class="t-title  " x="864" y="72">GitHub Actions</text><text class="t-code " x="864" y="97.5" xml:space="preserve">pages build and deployment</text><text class="t-code " x="864" y="117.5" xml:space="preserve">build → deploy → reporte</text><rect class="n-proc" x="1086" y="34" width="280" height="120" rx="10"/><text class="t-title  " x="1226" y="72">GitHub Pages</text><text class="t-code " x="1226" y="97.5" xml:space="preserve">HTTPS · gzip · caché varnish</text><text class="t-code " x="1226" y="117.5" xml:space="preserve">*.github.io/PaginawebPersonal</text><rect class="n-end" x="1448" y="34" width="280" height="120" rx="60"/><text class="t-title  " x="1588" y="72">Navegador</text><text class="t-code " x="1588" y="97.5" xml:space="preserve">sitio y 3 CDN</text><text class="t-code " x="1588" y="117.5" xml:space="preserve">jsDelivr, cdnjs, Fonts</text><rect class="lbl-bg" x="296" y="58" width="50" height="24" rx="5"/><text class="lbl" x="321" y="70">push</text><rect class="lbl-bg" x="649" y="58" width="68" height="24" rx="5"/><text class="lbl" x="683" y="70">evento</text><rect class="lbl-bg" x="1006.5" y="58" width="77" height="24" rx="5"/><text class="lbl" x="1045" y="70">publica</text><rect class="lbl-bg" x="1386.5" y="58" width="41" height="24" rx="5"/><text class="lbl" x="1407" y="70">GET</text></svg>
+  <div class="two">
+    <div><h3 class="tt">Entrega verificada en producción</h3>
+    <table class="kv"><tbody>
+      <tr><th>Servidor</th><td><code>Server: GitHub.com</code> · <code>Via: 1.1 varnish</code></td></tr>
+      <tr><th>Transporte</th><td>HTTPS con <code>Strict-Transport-Security: max-age=31556952</code></td></tr>
+      <tr><th>Compresión</th><td><code>Content-Encoding: gzip</code> en JavaScript</td></tr>
+      <tr><th>Caché</th><td><code>Cache-Control: max-age=600</code> · 10 minutos</td></tr>
+      <tr><th>Integridad</th><td>14 de 14 archivos con SHA-256 igual al local</td></tr>
+      <tr><th>Último despliegue</th><td>31 oct 2026, 10:03 (UTC−5) · commit 6ba3a74</td></tr>
+    </tbody></table></div>
+    <div><h3 class="tt">Dependencias externas</h3>
+    <table class="kv dep"><thead><tr><th>Recurso</th><th>Origen</th><th>Control</th><th>Se usa en</th></tr></thead><tbody>
+      <tr><th>Bootstrap 5.3.3</th><td>jsDelivr</td><td>SRI + crossorigin</td><td>Las 4 páginas</td></tr>
+      <tr><th>Three.js r128</th><td>cdnjs</td><td>SRI + crossorigin</td><td>Pixelteca</td></tr>
+      <tr><th>IBM Plex, Sora, Press Start 2P</th><td>Google Fonts</td><td>display=swap</td><td>Las 4 páginas</td></tr>
+    </tbody></table>
+    <p class="note">Los cinco juegos viven en el mismo repositorio y se publican junto al sitio; la Pixelteca los abre como páginas independientes.</p></div>
+  </div>
+  <div class="tiles slim">
+    <article class="tile"><strong>123</strong><span>Archivos versionados</span></article>
+    <article class="tile"><strong>57 MB</strong><span>Tamaño del repositorio en GitHub</span></article>
+    <article class="tile"><strong>4</strong><span>Páginas públicas del portafolio</span></article>
+    <article class="tile"><strong>5</strong><span>Juegos publicados en la Pixelteca</span></article>
+  </div></div>
+  <footer class="pf"><span>Manual Técnico de Auditoría e Infraestructura</span><span>Santiago Colmenares · commit 6ba3a74</span><span>3 / 19</span></footer>
+</section>
+<section class="page ">
+  <header class="ph">
+    <p class="eyebrow">03 · Flujo de animación · js/site.js</p>
+    <h2>El scroll mueve todo con un solo requestAnimationFrame</h2>
+    <p class="lede">El motor se detiene cuando el scroll descansa: no queda ningún fotograma activo si no hay nada que mover.</p>
+    <div class="legend" aria-hidden="true">
+  <span><svg width="30" height="18"><polygon class="n-io" points="6,1 29,1 24,17 1,17"/></svg>Evento</span>
+  <span><svg width="30" height="18"><rect class="n-proc" x="1" y="1" width="28" height="16" rx="3"/></svg>Proceso</span>
+  <span><svg width="30" height="18"><polygon class="n-dec" points="15,1 29,9 15,17 1,9"/></svg>Decisión</span>
+  <span><svg width="30" height="18"><rect class="n-end" x="1" y="1" width="28" height="16" rx="8"/></svg>Salida</span>
+  <span><svg width="30" height="18"><rect class="n-stop" x="1" y="1" width="28" height="16" rx="8"/></svg>Se descarta o pausa</span>
+</div>
+  </header>
+  <div class="body"><svg class="flow" viewBox="0 0 1728 575" width="1728" height="575" role="img">
+    <defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b197fc"/></marker></defs>
+    <path class="edge " d="M271 135 L362 135" marker-end="url(#m1)"/><path class="edge " d="M642 135 L724 135" marker-end="url(#m1)"/><path class="edge " d="M1004 135 L1086 135" marker-end="url(#m1)"/><path class="edge " d="M1366 135 L1448 135" marker-end="url(#m1)"/><path class="edge " d="M864 60 L864 38" marker-end="url(#m1)"/><path class="edge " d="M1588 195 L1588 300" marker-end="url(#m1)"/><path class="edge " d="M1448 360 L1366 360" marker-end="url(#m1)"/><path class="edge " d="M1086 360 L1004 360" marker-end="url(#m1)"/><path class="edge " d="M724 360 L642 360" marker-end="url(#m1)"/><path class="edge " d="M362 360 L280 360" marker-end="url(#m1)"/><path class="edge " d="M1226 435 L1226 462 L502 462 L502 420" marker-end="url(#m1)"/><path class="edge " d="M140 435 L140 495" marker-end="url(#m1)"/><path class="edge " d="M140 285 L140 245 L683 245 L683 135 L724 135" marker-end="url(#m1)"/><polygon class="n-io" points="18,75 280,75 262,195 0,195"/><text class="t-title  " x="140" y="113">scroll · resize · load</text><text class="t-code " x="140" y="138.5" xml:space="preserve">listeners pasivos</text><text class="t-code " x="140" y="158.5" xml:space="preserve">measure() en resize/load</text><rect class="n-proc" x="362" y="75" width="280" height="120" rx="10"/><text class="t-title  " x="502" y="123">Actualiza el objetivo</text><text class="t-code " x="502" y="148.5" xml:space="preserve">target = window.scrollY</text><polygon class="n-dec" points="864,60 1004,135 864,210 724,135"/><text class="t-title  " x="864" y="135">¿queued?</text><rect class="n-stop" x="724" y="0" width="280" height="38" rx="19"/><text class="t-title  t-stop" x="864" y="19">Ya hay un fotograma en cola</text><rect class="n-proc" x="1086" y="75" width="280" height="120" rx="10"/><text class="t-title  " x="1226" y="113">Pide un solo fotograma</text><text class="t-code " x="1226" y="138.5" xml:space="preserve">queued = true</text><text class="t-code " x="1226" y="158.5" xml:space="preserve">requestAnimationFrame(frame)</text><rect class="n-proc" x="1448" y="75" width="280" height="120" rx="10"/><text class="t-title  " x="1588" y="103">frame(): suaviza 13 %</text><text class="t-code " x="1588" y="128.5" xml:space="preserve">gap = target − current</text><text class="t-code " x="1588" y="148.5" xml:space="preserve">current += gap × 0.13</text><text class="t-code " x="1588" y="168.5" xml:space="preserve">|gap| &lt; .4 → igual a target</text><rect class="n-proc" x="1448" y="300" width="280" height="120" rx="10"/><text class="t-title  " x="1588" y="338">Progreso por scrub</text><text class="t-code " x="1588" y="363.5" xml:space="preserve">p = progress(s) ∈ [0, 1]</text><text class="t-code " x="1588" y="383.5" xml:space="preserve">modo pin o view</text><polygon class="n-dec" points="1226,285 1366,360 1226,435 1086,360"/><text class="t-title  " x="1226" y="360">¿p ≠ s.last?</text><rect class="n-proc" x="724" y="300" width="280" height="120" rx="10"/><text class="t-title  " x="864" y="338">Aplica la animación</text><text class="t-code " x="864" y="363.5" xml:space="preserve">s.last = p; s.update(p)</text><text class="t-code " x="864" y="383.5" xml:space="preserve">escribe variables CSS</text><rect class="n-proc" x="362" y="300" width="280" height="120" rx="10"/><text class="t-title  " x="502" y="338">Actualiza la cabecera</text><text class="t-code " x="502" y="363.5" xml:space="preserve">.is-scrolled si target &gt; 24</text><text class="t-code " x="502" y="383.5" xml:space="preserve">--scroll = current / max</text><polygon class="n-dec" points="140,285 280,360 140,435 0,360"/><text class="t-title  " x="140" y="360">¿current ≠ target?</text><rect class="n-end" x="0" y="495" width="280" height="72" rx="36"/><text class="t-title  " x="140" y="519">Reposo</text><text class="t-code " x="140" y="544.5" xml:space="preserve">sin rAF activo</text><rect class="lbl-bg" x="1029" y="123" width="32" height="24" rx="5"/><text class="lbl" x="1045" y="135">no</text><rect class="lbl-bg" x="876" y="37" width="32" height="24" rx="5"/><text class="lbl" x="892" y="49">sí</text><rect class="lbl-bg" x="1029" y="348" width="32" height="24" rx="5"/><text class="lbl" x="1045" y="360">sí</text><rect class="lbl-bg" x="848" y="450" width="32" height="24" rx="5"/><text class="lbl" x="864" y="462">no</text><rect class="lbl-bg" x="148" y="453" width="32" height="24" rx="5"/><text class="lbl" x="164" y="465">no</text><rect class="lbl-bg" x="325.5" y="233" width="149" height="24" rx="5"/><text class="lbl" x="400" y="245">sí · schedule()</text></svg>
+  <div class="cards c4">
+    <article class="card"><h3>scrub(#opening, "pin")</h3><p>Título, frase, salida, <code>morphGoal</code> y palabras iluminadas de la portada.</p></article>
+    <article class="card"><h3>scrub(#perfil, pin o view)</h3><p>Cabezal <code>--playhead</code>. Fija la sección solo desde 992 × 720 px.</p></article>
+    <article class="card"><h3>scrub(#juegos, "view")</h3><p>Desplazamiento lateral <code>--rail</code> de la franja de juegos.</p></article>
+    <article class="card"><h3>prefers-reduced-motion</h3><p><code>scrub()</code> no registra nada y la página queda sin animar.</p></article>
+  </div></div>
+  <footer class="pf"><span>Manual Técnico de Auditoría e Infraestructura</span><span>Santiago Colmenares · commit 6ba3a74</span><span>4 / 19</span></footer>
+</section>
+<section class="page ">
+  <header class="ph">
+    <p class="eyebrow">03 · Flujo de animación · js/hero.js</p>
+    <h2>La portada WebGL solo dibuja mientras alguien la ve</h2>
+    <p class="lede">El motor de scroll entrega <code>morphGoal</code>; este bucle lo suaviza y transforma la superficie en una señal de osciloscopio.</p>
+    <div class="legend" aria-hidden="true">
+  <span><svg width="30" height="18"><polygon class="n-io" points="6,1 29,1 24,17 1,17"/></svg>Evento</span>
+  <span><svg width="30" height="18"><rect class="n-proc" x="1" y="1" width="28" height="16" rx="3"/></svg>Proceso</span>
+  <span><svg width="30" height="18"><polygon class="n-dec" points="15,1 29,9 15,17 1,9"/></svg>Decisión</span>
+  <span><svg width="30" height="18"><rect class="n-end" x="1" y="1" width="28" height="16" rx="8"/></svg>Salida</span>
+  <span><svg width="30" height="18"><rect class="n-stop" x="1" y="1" width="28" height="16" rx="8"/></svg>Se descarta o pausa</span>
+</div>
+  </header>
+  <div class="body"><svg class="flow" viewBox="0 0 1728 650" width="1728" height="650" role="img">
+    <defs><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b197fc"/></marker></defs>
+    <path class="edge " d="M280 135 L362 135" marker-end="url(#m2)"/><path class="edge " d="M642 135 L724 135" marker-end="url(#m2)"/><path class="edge " d="M502 60 L502 38" marker-end="url(#m2)"/><path class="edge " d="M1004 135 L1086 135" marker-end="url(#m2)"/><path class="edge " d="M1366 135 L1448 135" marker-end="url(#m2)"/><path class="edge " d="M1588 60 L1588 38" marker-end="url(#m2)"/><path class="edge " d="M1588 210 L1588 300" marker-end="url(#m2)"/><path class="edge " d="M1448 360 L1366 360" marker-end="url(#m2)"/><path class="edge " d="M1086 360 L1004 360" marker-end="url(#m2)"/><path class="edge " d="M1226 435 L1226 490" marker-end="url(#m2)"/><path class="edge " d="M724 360 L642 360" marker-end="url(#m2)"/><path class="edge " d="M864 435 L864 490" marker-end="url(#m2)"/><path class="edge " d="M362 360 L280 360" marker-end="url(#m2)"/><path class="edge " d="M140 420 L140 490" marker-end="url(#m2)"/><path class="edge " d="M140 586 L140 625 L1588 625 L1588 420" marker-end="url(#m2)"/><path class="edge dash" d="M864 586 L864 625" /><rect class="n-start" x="0" y="85" width="280" height="100" rx="50"/><text class="t-title on-violet " x="140" y="123">hero.js carga</text><text class="t-code on-violet" x="140" y="148.5" xml:space="preserve">registra sus scrubs</text><polygon class="n-dec" points="502,60 642,135 502,210 362,135"/><text class="t-title  " x="502" y="123.5">¿WebGL y</text><text class="t-title  " x="502" y="146.5">shaders OK?</text><rect class="n-stop" x="362" y="0" width="280" height="38" rx="19"/><text class="t-title  t-stop" x="502" y="19">Canvas oculto: degradado CSS</text><rect class="n-proc" x="724" y="75" width="280" height="120" rx="10"/><text class="t-title  " x="864" y="113">Crea la malla</text><text class="t-code " x="864" y="138.5" xml:space="preserve">340 × 150 puntos</text><text class="t-code " x="864" y="158.5" xml:space="preserve">170 × 80 si ancho &lt; 760 px</text><rect class="n-proc" x="1086" y="75" width="280" height="120" rx="10"/><text class="t-title  " x="1226" y="113">Conecta las entradas</text><text class="t-code " x="1226" y="138.5" xml:space="preserve">pointermove (cursor)</text><text class="t-code " x="1226" y="158.5" xml:space="preserve">Resize e IntersectionObserver</text><polygon class="n-dec" points="1588,60 1728,135 1588,210 1448,135"/><text class="t-title  " x="1588" y="135">¿reduced motion?</text><rect class="n-stop" x="1448" y="0" width="280" height="38" rx="19"/><text class="t-title  t-stop" x="1588" y="19">draw(4, 0, 1): cuadro fijo</text><rect class="n-proc" x="1448" y="300" width="280" height="120" rx="10"/><text class="t-title  " x="1588" y="348">Agenda el fotograma</text><text class="t-code " x="1588" y="373.5" xml:space="preserve">requestAnimationFrame(loop)</text><polygon class="n-dec" points="1226,285 1366,360 1226,435 1086,360"/><text class="t-title  " x="1226" y="348.5">¿mismo</text><text class="t-title  " x="1226" y="371.5">timestamp?</text><polygon class="n-dec" points="864,285 1004,360 864,435 724,360"/><text class="t-title  " x="864" y="348.5">¿visible y</text><text class="t-title  " x="864" y="371.5">pestaña activa?</text><rect class="n-proc" x="362" y="300" width="280" height="120" rx="10"/><text class="t-title  " x="502" y="338">Suaviza el estado</text><text class="t-code " x="502" y="363.5" xml:space="preserve">morph += (goal − morph) × .08</text><text class="t-code " x="502" y="383.5" xml:space="preserve">mouse += (goal − mouse) × .09</text><rect class="n-proc" x="0" y="300" width="280" height="120" rx="10"/><text class="t-title  " x="140" y="338">Dibuja la malla</text><text class="t-code " x="140" y="363.5" xml:space="preserve">draw(t × .42, morph, intro)</text><text class="t-code " x="140" y="383.5" xml:space="preserve">gl.drawArrays(gl.POINTS…)</text><rect class="n-proc" x="0" y="490" width="280" height="96" rx="10"/><text class="t-title  " x="140" y="526">Código de tiempo</text><text class="t-code " x="140" y="551.5" xml:space="preserve">24 fps; solo si cambió</text><rect class="n-stop" x="1086" y="490" width="280" height="96" rx="48"/><text class="t-title  t-stop" x="1226" y="526">Descarta el duplicado</text><text class="t-code " x="1226" y="551.5" xml:space="preserve">looping === now</text><rect class="n-stop" x="724" y="490" width="280" height="96" rx="48"/><text class="t-title  t-stop" x="864" y="516">Pausa</text><text class="t-code " x="864" y="541.5" xml:space="preserve">rAF vuelve con el observer</text><text class="t-code " x="864" y="561.5" xml:space="preserve">o con visibilitychange</text><rect class="lbl-bg" x="667" y="123" width="32" height="24" rx="5"/><text class="lbl" x="683" y="135">sí</text><rect class="lbl-bg" x="519" y="37" width="32" height="24" rx="5"/><text class="lbl" x="535" y="49">no</text><rect class="lbl-bg" x="1605" y="37" width="32" height="24" rx="5"/><text class="lbl" x="1621" y="49">sí</text><rect class="lbl-bg" x="1596" y="243" width="32" height="24" rx="5"/><text class="lbl" x="1612" y="255">no</text><rect class="lbl-bg" x="1029" y="348" width="32" height="24" rx="5"/><text class="lbl" x="1045" y="360">no</text><rect class="lbl-bg" x="1234" y="450.5" width="32" height="24" rx="5"/><text class="lbl" x="1250" y="462.5">sí</text><rect class="lbl-bg" x="667" y="348" width="32" height="24" rx="5"/><text class="lbl" x="683" y="360">sí</text><rect class="lbl-bg" x="872" y="450.5" width="32" height="24" rx="5"/><text class="lbl" x="888" y="462.5">no</text><rect class="lbl-bg" x="1157.5" y="613" width="185" height="24" rx="5"/><text class="lbl" x="1250" y="625">siguiente fotograma</text></svg>
+  <p class="note wide">Si la pestaña se oculta o el lienzo sale de pantalla, <code>loop()</code> termina sin pedir otro fotograma. El vertex shader calcula toda la malla en la GPU; JavaScript solo envía cuatro uniforms por fotograma.</p></div>
+  <footer class="pf"><span>Manual Técnico de Auditoría e Infraestructura</span><span>Santiago Colmenares · commit 6ba3a74</span><span>5 / 19</span></footer>
+</section>
+<section class="page ">
+  <header class="ph">
+    <p class="eyebrow">03 · Flujo de animación · js/pixelteca.js</p>
+    <h2>Pixelteca: un bucle de render y una secuencia de 6,75 s con promesas</h2>
+    <p class="lede">El bucle corre mientras la escena se ve. La inserción es una cadena de promesas que ese mismo bucle avanza con <code>stepTweens()</code>.</p>
+    <div class="legend" aria-hidden="true">
+  <span><svg width="30" height="18"><polygon class="n-io" points="6,1 29,1 24,17 1,17"/></svg>Evento</span>
+  <span><svg width="30" height="18"><rect class="n-proc" x="1" y="1" width="28" height="16" rx="3"/></svg>Proceso</span>
+  <span><svg width="30" height="18"><polygon class="n-dec" points="15,1 29,9 15,17 1,9"/></svg>Decisión</span>
+  <span><svg width="30" height="18"><rect class="n-end" x="1" y="1" width="28" height="16" rx="8"/></svg>Salida</span>
+  <span><svg width="30" height="18"><rect class="n-stop" x="1" y="1" width="28" height="16" rx="8"/></svg>Se descarta o pausa</span>
+</div>
+  </header>
+  <div class="body"><svg class="flow" viewBox="0 0 1728 268" width="1728" height="268" role="img">
+    <defs><marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b197fc"/></marker></defs>
+    <path class="edge " d="M247 95 L294 95" marker-end="url(#m3)"/><path class="edge " d="M550 95 L588 95" marker-end="url(#m3)"/><path class="edge " d="M422 160 L422 182" marker-end="url(#m3)"/><path class="edge " d="M844 95 L882 95" marker-end="url(#m3)"/><path class="edge " d="M1138 95 L1176 95" marker-end="url(#m3)"/><path class="edge " d="M1432 95 L1470 95" marker-end="url(#m3)"/><path class="edge " d="M1598 145 L1598 248 L128 248 L128 145" marker-end="url(#m3)"/><polygon class="n-io" points="18,45 256,45 238,145 0,145"/><text class="t-title  " x="128" y="83">rAF(frame)</text><text class="t-code " x="128" y="108.5" xml:space="preserve">se agenda primero</text><polygon class="n-dec" points="422,30 550,95 422,160 294,95"/><text class="t-title  " x="422" y="83.5">¿visible o</text><text class="t-title  " x="422" y="106.5">insertando?</text><rect class="n-stop" x="294" y="182" width="256" height="40" rx="20"/><text class="t-title  t-stop" x="422" y="202">last = now · no dibuja</text><rect class="n-proc" x="588" y="45" width="256" height="100" rx="10"/><text class="t-title  " x="716" y="73">Avanza el tiempo</text><text class="t-code " x="716" y="98.5" xml:space="preserve">dt = mín(Δ, 0.05 s)</text><text class="t-code " x="716" y="118.5" xml:space="preserve">stepTweens(now)</text><rect class="n-proc" x="882" y="45" width="256" height="100" rx="10"/><text class="t-title  " x="1010" y="73">Cartuchos</text><text class="t-code " x="1010" y="98.5" xml:space="preserve">glow, flotación y giro</text><text class="t-code " x="1010" y="118.5" xml:space="preserve">seno por índice</text><rect class="n-proc" x="1176" y="45" width="256" height="100" rx="10"/><text class="t-title  " x="1304" y="73">Foco y cámara</text><text class="t-code " x="1304" y="98.5" xml:space="preserve">spot.lerp · camPos.lerp</text><text class="t-code " x="1304" y="118.5" xml:space="preserve">ease = 1 − e^(−dt × k)</text><rect class="n-proc" x="1470" y="45" width="256" height="100" rx="10"/><text class="t-title  " x="1598" y="73">Ambiente y render</text><text class="t-code " x="1598" y="98.5" xml:space="preserve">polvo, letrero</text><text class="t-code " x="1598" y="118.5" xml:space="preserve">renderer.render()</text><rect class="lbl-bg" x="553" y="60" width="32" height="24" rx="5"/><text class="lbl" x="569" y="72">sí</text><rect class="lbl-bg" x="436" y="159" width="32" height="24" rx="5"/><text class="lbl" x="452" y="171">no</text><rect class="lbl-bg" x="771.5" y="236" width="185" height="24" rx="5"/><text class="lbl" x="864" y="248">siguiente fotograma</text></svg>
+  <h3 class="tt">Del clic al juego: tiempos nominales de <code>insert()</code> y <code>runCRT()</code>, en milisegundos</h3>
+  <svg class="gantt" viewBox="0 0 1728 334" width="1728" height="334" role="img"><line class="tick" x1="150" x2="150" y1="30" y2="328"/><text class="tick-t" x="150" y="16" text-anchor="middle">play() · 0 ms</text><line class="tick" x1="647.5259259259259" x2="647.5259259259259" y1="30" y2="328"/><text class="tick-t" x="647.5259259259259" y="16" text-anchor="middle">runCRT() · 2.150 ms</text><line class="tick" x1="1712" x2="1712" y1="30" y2="328"/><text class="tick-t" x="1712" y="16" text-anchor="end">launch() · 6.750 ms</text><text class="row-t" x="0" y="67">Cartucho</text><rect class="bar" x="151" y="44" width="164.61333333333334" height="46" rx="5"/><text class="bar-t" x="233.30666666666667" y="67">Sube y gira 720</text><rect class="bar-pause" x="317.61333333333334" y="44" width="30.397037037037023" height="46" rx="5"/><rect class="bar" x="350.01037037037037" y="44" width="81.30666666666667" height="46" rx="5"/><text class="bar-t" x="390.66370370370373" y="67">Cae 360</text><text class="row-t" x="0" y="123">Consola</text><rect class="bar" x="433.31703703703704" y="100" width="62.79407407407405" height="46" rx="5"/><text class="bar-out" x="507.1111111111111" y="123">Vibra 280</text><text class="row-t" x="0" y="179">Encendido</text><rect class="bar" x="433.31703703703704" y="156" width="51.22370370370368" height="46" rx="5"/><text class="bar-t" x="458.9288888888889" y="179">230</text><rect class="bar" x="486.5407407407407" y="156" width="159.98518518518517" height="46" rx="5"/><text class="bar-t" x="566.5333333333333" y="179">LED y cámara 700</text><text class="row-t" x="0" y="235">CRT</text><rect class="bar" x="648.5259259259259" y="212" width="368.2518518518518" height="46" rx="5"/><text class="bar-t" x="832.6518518518518" y="235">Ruido de TV 1.600</text><rect class="bar" x="1458.4518518518519" y="212" width="148.4148148148147" height="46" rx="5"/><text class="bar-t" x="1532.6592592592592" y="235">Listo 650</text><rect class="bar" x="1608.8666666666666" y="212" width="102.13333333333344" height="46" rx="5"/><text class="bar-t" x="1659.9333333333334" y="235">Apaga 450</text><text class="row-t" x="0" y="291">Registro</text><rect class="bar" x="983.0666666666666" y="268" width="8" height="46" rx="3"/><rect class="bar" x="1080.2577777777778" y="268" width="8" height="46" rx="3"/><rect class="bar" x="1177.4488888888889" y="268" width="8" height="46" rx="3"/><rect class="bar" x="1274.6399999999999" y="268" width="8" height="46" rx="3"/><text class="bar-out" x="1294.6399999999999" y="291">4 líneas cada 420 ms desde 3.600 ms</text></svg>
+  <p class="note wide">Con <code>prefers-reduced-motion</code> se omite la inserción y el CRT muestra el registro completo durante 900 ms antes de abrir el juego.</p></div>
+  <footer class="pf"><span>Manual Técnico de Auditoría e Infraestructura</span><span>Santiago Colmenares · commit 6ba3a74</span><span>6 / 19</span></footer>
+</section>
+<section class="page ">
+  <header class="ph">
+    <p class="eyebrow">04 · Detección de colisiones · js/pixelteca.js</p>
+    <h2>En el sitio, la colisión es un rayo del cursor contra objetos 3D</h2>
+    <p class="lede">El portafolio no tiene física. Su única prueba de colisión es <code>pick()</code>, línea 668: decide qué objeto de la escena está bajo el puntero.</p>
+    <div class="legend" aria-hidden="true">
+  <span><svg width="30" height="18"><polygon class="n-io" points="6,1 29,1 24,17 1,17"/></svg>Evento</span>
+  <span><svg width="30" height="18"><rect class="n-proc" x="1" y="1" width="28" height="16" rx="3"/></svg>Proceso</span>
+  <span><svg width="30" height="18"><polygon class="n-dec" points="15,1 29,9 15,17 1,9"/></svg>Decisión</span>
+  <span><svg width="30" height="18"><rect class="n-end" x="1" y="1" width="28" height="16" rx="8"/></svg>Salida</span>
+  <span><svg width="30" height="18"><rect class="n-stop" x="1" y="1" width="28" height="16" rx="8"/></svg>Se descarta o pausa</span>
+</div>
+  </header>
+  <div class="body"><svg class="flow" viewBox="0 0 1728 590" width="1728" height="590" role="img">
+    <defs><marker id="m4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b197fc"/></marker></defs>
+    <path class="edge " d="M271 135 L362 135" marker-end="url(#m4)"/><path class="edge " d="M502 60 L502 38" marker-end="url(#m4)"/><path class="edge " d="M642 135 L724 135" marker-end="url(#m4)"/><path class="edge " d="M1004 135 L1086 135" marker-end="url(#m4)"/><path class="edge " d="M1366 135 L1448 135" marker-end="url(#m4)"/><path class="edge " d="M1588 195 L1588 285" marker-end="url(#m4)"/><path class="edge " d="M1588 435 L1588 495" marker-end="url(#m4)"/><path class="edge " d="M1448 360 L1366 360" marker-end="url(#m4)"/><path class="edge " d="M1226 435 L1226 495" marker-end="url(#m4)"/><path class="edge " d="M1086 360 L1004 360" marker-end="url(#m4)"/><path class="edge " d="M864 435 L864 495" marker-end="url(#m4)"/><path class="edge " d="M724 360 L642 360" marker-end="url(#m4)"/><path class="edge " d="M502 435 L502 495" marker-end="url(#m4)"/><path class="edge " d="M362 360 L280 360" marker-end="url(#m4)"/><polygon class="n-io" points="18,75 280,75 262,195 0,195"/><text class="t-title  " x="140" y="123">pointermove · click</text><text class="t-code " x="140" y="148.5" xml:space="preserve">eventos del canvas</text><polygon class="n-dec" points="502,60 642,135 502,210 362,135"/><text class="t-title  " x="502" y="135">¿busy o swiped?</text><rect class="n-stop" x="362" y="0" width="280" height="38" rx="19"/><text class="t-title  t-stop" x="502" y="19">Se ignora</text><rect class="n-proc" x="724" y="75" width="280" height="120" rx="10"/><text class="t-title  " x="864" y="113">Cursor a NDC</text><text class="t-code " x="864" y="138.5" xml:space="preserve">x = (cX − left) / w × 2 − 1</text><text class="t-code " x="864" y="158.5" xml:space="preserve">y = −(cY − top) / h × 2 + 1</text><rect class="n-proc" x="1086" y="75" width="280" height="120" rx="10"/><text class="t-title  " x="1226" y="113">Lanza el rayo</text><text class="t-code " x="1226" y="138.5" xml:space="preserve">raycaster.setFromCamera(</text><text class="t-code " x="1226" y="158.5" xml:space="preserve">  ndc, camera)</text><rect class="n-proc" x="1448" y="75" width="280" height="120" rx="10"/><text class="t-title  " x="1588" y="113">Prueba de colisión</text><text class="t-code " x="1588" y="138.5" xml:space="preserve">intersectObjects(</text><text class="t-code " x="1588" y="158.5" xml:space="preserve">  hitTargets, false)[0]</text><polygon class="n-dec" points="1588,285 1728,360 1588,435 1448,360"/><text class="t-title  " x="1588" y="360">¿hay impacto?</text><rect class="n-stop" x="1448" y="495" width="280" height="90" rx="45"/><text class="t-title  t-stop" x="1588" y="528">Sin acción</text><text class="t-code " x="1588" y="553.5" xml:space="preserve">pick() devuelve null</text><polygon class="n-dec" points="1226,285 1366,360 1226,435 1086,360"/><text class="t-title  " x="1226" y="360">¿es un click?</text><rect class="n-end" x="1086" y="495" width="280" height="90" rx="45"/><text class="t-title  " x="1226" y="528">Resalta y selecciona</text><text class="t-code " x="1226" y="553.5" xml:space="preserve">select(hit.index)</text><polygon class="n-dec" points="864,285 1004,360 864,435 724,360"/><text class="t-title  " x="864" y="348.5">¿userData</text><text class="t-title  " x="864" y="371.5">.console?</text><rect class="n-end" x="724" y="495" width="280" height="90" rx="45"/><text class="t-title  " x="864" y="528">Inserta el elegido</text><text class="t-code " x="864" y="553.5" xml:space="preserve">play(selected)</text><polygon class="n-dec" points="502,285 642,360 502,435 362,360"/><text class="t-title  " x="502" y="348.5">¿táctil y</text><text class="t-title  " x="502" y="371.5">otro cartucho?</text><rect class="n-end" x="362" y="495" width="280" height="90" rx="45"/><text class="t-title  " x="502" y="528">Solo elige</text><text class="t-code " x="502" y="553.5" xml:space="preserve">select(hit.index)</text><rect class="n-end" x="0" y="305" width="280" height="110" rx="55"/><text class="t-title  " x="140" y="348">Inserta ese cartucho</text><text class="t-code " x="140" y="373.5" xml:space="preserve">play(hit.index)</text><rect class="lbl-bg" x="519" y="37" width="32" height="24" rx="5"/><text class="lbl" x="535" y="49">sí</text><rect class="lbl-bg" x="667" y="123" width="32" height="24" rx="5"/><text class="lbl" x="683" y="135">no</text><rect class="lbl-bg" x="1596" y="453" width="32" height="24" rx="5"/><text class="lbl" x="1612" y="465">no</text><rect class="lbl-bg" x="1391" y="348" width="32" height="24" rx="5"/><text class="lbl" x="1407" y="360">sí</text><rect class="lbl-bg" x="1234" y="453" width="32" height="24" rx="5"/><text class="lbl" x="1250" y="465">no</text><rect class="lbl-bg" x="1029" y="348" width="32" height="24" rx="5"/><text class="lbl" x="1045" y="360">sí</text><rect class="lbl-bg" x="872" y="453" width="32" height="24" rx="5"/><text class="lbl" x="888" y="465">sí</text><rect class="lbl-bg" x="667" y="348" width="32" height="24" rx="5"/><text class="lbl" x="683" y="360">no</text><rect class="lbl-bg" x="510" y="453" width="32" height="24" rx="5"/><text class="lbl" x="526" y="465">sí</text><rect class="lbl-bg" x="305" y="348" width="32" height="24" rx="5"/><text class="lbl" x="321" y="360">no</text></svg>
+  <div class="cards c3">
+    <article class="card"><h3>Qué se prueba</h3><p><code>hitTargets</code> reúne el cuerpo y la etiqueta de cada cartucho, más las piezas de la consola.</p></article>
+    <article class="card"><h3>Cómo responde Three.js</h3><p>Descarta por esfera y caja, luego prueba triángulos. El índice <code>[0]</code> es el impacto más cercano.</p></article>
+    <article class="card"><h3>Intersección con pantalla</h3><p><code>IntersectionObserver</code> activa las apariciones y pausa los bucles WebGL fuera de vista.</p></article>
+  </div></div>
+  <footer class="pf"><span>Manual Técnico de Auditoría e Infraestructura</span><span>Santiago Colmenares · commit 6ba3a74</span><span>7 / 19</span></footer>
+</section>
+<section class="page ">
+  <header class="ph">
+    <p class="eyebrow">04 · Detección de colisiones · GALAXHELL</p>
+    <h2>En GALAXHELL la colisión se revisa bala por bala en cada fotograma</h2>
+    <p class="lede"><code>updateWorld()</code> mueve y prueba cada proyectil en el mismo recorrido (línea 2525): el costo crece de forma lineal con el número de balas.</p>
+    <div class="legend" aria-hidden="true">
+  <span><svg width="30" height="18"><polygon class="n-io" points="6,1 29,1 24,17 1,17"/></svg>Evento</span>
+  <span><svg width="30" height="18"><rect class="n-proc" x="1" y="1" width="28" height="16" rx="3"/></svg>Proceso</span>
+  <span><svg width="30" height="18"><polygon class="n-dec" points="15,1 29,9 15,17 1,9"/></svg>Decisión</span>
+  <span><svg width="30" height="18"><rect class="n-end" x="1" y="1" width="28" height="16" rx="8"/></svg>Salida</span>
+  <span><svg width="30" height="18"><rect class="n-stop" x="1" y="1" width="28" height="16" rx="8"/></svg>Se descarta o pausa</span>
+</div>
+  </header>
+  <div class="body"><svg class="flow" viewBox="0 0 1728 625" width="1728" height="625" role="img">
+    <defs><marker id="m5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b197fc"/></marker></defs>
+    <path class="edge " d="M280 85 L345 85" marker-end="url(#m5)"/><path class="edge " d="M625 85 L690 85" marker-end="url(#m5)"/><path class="edge " d="M970 85 L1035 85" marker-end="url(#m5)"/><path class="edge " d="M1315 85 L1380 85" marker-end="url(#m5)"/><path class="edge " d="M1520 155 L1520 230" marker-end="url(#m5)"/><path class="edge " d="M1660 85 L1706 85 L1706 500 L1660 500" marker-end="url(#m5)"/><path class="edge " d="M1380 300 L1315 300" marker-end="url(#m5)"/><path class="edge " d="M1520 370 L1520 450" marker-end="url(#m5)"/><path class="edge " d="M1035 300 L970 300" marker-end="url(#m5)"/><path class="edge " d="M690 300 L625 300" marker-end="url(#m5)"/><path class="edge " d="M830 370 L830 405 L1520 405" /><path class="edge " d="M485 370 L485 405 L830 405" /><path class="edge " d="M345 300 L280 300" marker-end="url(#m5)"/><path class="edge " d="M140 355 L140 430" marker-end="url(#m5)"/><path class="edge " d="M280 500 L345 500" marker-end="url(#m5)"/><path class="edge " d="M140 570 L140 605 L1520 605 L1520 550" marker-end="url(#m5)"/><path class="edge " d="M1380 500 L1315 500" marker-end="url(#m5)"/><rect class="n-start" x="0" y="30" width="280" height="110" rx="55"/><text class="t-title on-violet " x="140" y="73">loop(now)</text><text class="t-code on-violet" x="140" y="98.5" xml:space="preserve">cada fotograma</text><rect class="n-proc" x="345" y="30" width="280" height="110" rx="10"/><text class="t-title  " x="485" y="63">Paso de tiempo</text><text class="t-code " x="485" y="88.5" xml:space="preserve">dt = (now − last) / 1000</text><text class="t-code " x="485" y="108.5" xml:space="preserve">tope: dt ≤ 0.05 s</text><rect class="n-proc" x="690" y="30" width="280" height="110" rx="10"/><text class="t-title  " x="830" y="63">Actualiza el mundo</text><text class="t-code " x="830" y="88.5" xml:space="preserve">update(dt) →</text><text class="t-code " x="830" y="108.5" xml:space="preserve">updateWorld(dt)</text><rect class="n-proc" x="1035" y="30" width="280" height="110" rx="10"/><text class="t-title  " x="1175" y="63">Integra cada bala</text><text class="t-code " x="1175" y="88.5" xml:space="preserve">b.x += b.vx × dt</text><text class="t-code " x="1175" y="108.5" xml:space="preserve">b.y += b.vy × dt</text><polygon class="n-dec" points="1520,15 1660,85 1520,155 1380,85"/><text class="t-title  " x="1520" y="73.5">¿fuera del</text><text class="t-title  " x="1520" y="96.5">área de juego?</text><polygon class="n-dec" points="1520,230 1660,300 1520,370 1380,300"/><text class="t-title  " x="1520" y="288.5">¿dist(b, p) &lt;</text><text class="t-title  " x="1520" y="311.5">b.r + 3?</text><rect class="n-proc" x="1035" y="245" width="280" height="110" rx="10"/><text class="t-title  " x="1175" y="278">Impacto</text><text class="t-code " x="1175" y="303.5" xml:space="preserve">b.dead = true</text><text class="t-code " x="1175" y="323.5" xml:space="preserve">hurtPlayer(b.dmg)</text><polygon class="n-dec" points="830,230 970,300 830,370 690,300"/><text class="t-title  " x="830" y="300">¿invuln &gt; 0?</text><polygon class="n-dec" points="485,230 625,300 485,370 345,300"/><text class="t-title  " x="485" y="300">¿shield &gt; 0?</text><rect class="n-proc" x="0" y="245" width="280" height="110" rx="10"/><text class="t-title  " x="140" y="278">Recibe daño</text><text class="t-code " x="140" y="303.5" xml:space="preserve">hp −= dmg; invuln = 1.0</text><text class="t-code " x="140" y="323.5" xml:space="preserve">shake(7); flash(…)</text><polygon class="n-dec" points="140,430 280,500 140,570 0,500"/><text class="t-title  " x="140" y="500">¿hp ≤ 0?</text><rect class="n-end" x="345" y="460" width="280" height="80" rx="40"/><text class="t-title  " x="485" y="488">Derrota</text><text class="t-code " x="485" y="513.5" xml:space="preserve">playerDeath()</text><rect class="n-proc" x="1380" y="450" width="280" height="100" rx="10"/><text class="t-title  " x="1520" y="478">Limpia y continúa</text><text class="t-code " x="1520" y="503.5" xml:space="preserve">filtra las balas muertas</text><text class="t-code " x="1520" y="523.5" xml:space="preserve">rayos, blasters, cápsulas</text><rect class="n-end" x="1035" y="450" width="280" height="100" rx="50"/><text class="t-title  " x="1175" y="488">render()</text><text class="t-code " x="1175" y="513.5" xml:space="preserve">rAF(loop)</text><rect class="lbl-bg" x="1528" y="180.5" width="32" height="24" rx="5"/><text class="lbl" x="1544" y="192.5">no</text><rect class="lbl-bg" x="1690" y="188" width="32" height="24" rx="5"/><text class="lbl" x="1706" y="200">sí</text><rect class="lbl-bg" x="1331.5" y="288" width="32" height="24" rx="5"/><text class="lbl" x="1347.5" y="300">sí</text><rect class="lbl-bg" x="1532" y="416" width="32" height="24" rx="5"/><text class="lbl" x="1548" y="428">no</text><rect class="lbl-bg" x="641.5" y="288" width="32" height="24" rx="5"/><text class="lbl" x="657.5" y="300">no</text><rect class="lbl-bg" x="1004.5" y="393" width="131" height="24" rx="5"/><text class="lbl" x="1070" y="405">sí: se ignora</text><rect class="lbl-bg" x="506" y="393" width="248" height="24" rx="5"/><text class="lbl" x="630" y="405">sí: shield−−; invuln = 0.6</text><rect class="lbl-bg" x="296.5" y="288" width="32" height="24" rx="5"/><text class="lbl" x="312.5" y="300">no</text><rect class="lbl-bg" x="296.5" y="488" width="32" height="24" rx="5"/><text class="lbl" x="312.5" y="500">sí</text><rect class="lbl-bg" x="804" y="593" width="32" height="24" rx="5"/><text class="lbl" x="820" y="605">no</text></svg>
+  <div class="cards c3">
+    <article class="card"><h3>Bala contra corazón</h3><p><code>dist(b, p) &lt; b.r + HEART_RADIUS</code>, círculo contra círculo, con <code>canHurt</code> activo. <code>HEART_RADIUS</code> vale 3 (líneas 27 y 2542).</p></article>
+    <article class="card"><h3>Rayo contra corazón</h3><p><code>segDist(p, a, b) &lt; ancho / 2 − 3</code>, punto contra segmento (líneas 47 y 2571).</p></article>
+    <article class="card"><h3>Tope de tiempo</h3><p><code>dt</code> se limita a 0,05 s (línea 3051) para que un bajón de fotogramas no haga saltar las balas.</p></article>
+  </div></div>
+  <footer class="pf"><span>Manual Técnico de Auditoría e Infraestructura</span><span>Santiago Colmenares · commit 6ba3a74</span><span>8 / 19</span></footer>
+</section>
+<section class="page ">
+  <header class="ph">
+    <p class="eyebrow">04 · Detección de colisiones · Los cinco juegos</p>
+    <h2>Cada juego usa la prueba que su cámara y su velocidad exigen</h2>
+    <p class="lede">Referencias a <code>script.js</code> de cada juego, en el commit 6ba3a74.</p>
+    
+  </header>
+  <div class="body"><table class="col"><thead><tr><th>Juego y motor</th><th>Primitiva</th><th>Prueba en el código</th><th class="num">Línea</th><th>Por qué esta técnica</th></tr></thead><tbody>
+  <tr><th>GALAXHELL<small>Canvas 2D</small></th><td>Círculo–círculo y punto–segmento</td><td><code>dist(b, p) &lt; b.r + HEART_RADIUS</code><br><code>segDist(p, a, b) &lt; ancho / 2 − 3</code></td><td class="num">2542<br>2571</td><td>Muchas balas pequeñas en 2D: una distancia por bala basta.</td></tr>
+  <tr><th>Goblinz Massacre<small>Raycaster propio en Canvas 2D</small></th><td>Caja contra rejilla e impacto por píxel</td><td><code>blocked(x, y, r)</code> revisa las celdas <code>solid</code><br><code>hitscan()</code> compara z-buffer y alfa del sprite</td><td class="num">931<br>1196</td><td>El mapa es una rejilla. <code>moveCollide</code> resuelve X e Y por separado para deslizar por las paredes.</td></tr>
+  <tr><th>Nachthexen<small>Three.js r128</small></th><td>Segmento–esfera y cono</td><td><code>segSphere(prev, pos, centro, r)</code><br><code>coneContains(apex, dir, p, …)</code></td><td class="num">161<br>174</td><td>Proyectiles rápidos: prueba el tramo recorrido y evita el efecto túnel. El cono detecta los reflectores.</td></tr>
+  <tr><th>Dimension Strikers<small>Canvas 2D 2.5D</small></th><td>Círculo en el plano más banda de altura</td><td><code>dist(o, P) &lt; r</code> y <code>|o.z + 16 − P.z| &lt; 36</code></td><td class="num">3714</td><td>Campo 2D con balón en altura: <code>r</code> es 26 a ras de suelo y 16 en el aire.</td></tr>
+  <tr><th>Fórmula Azul<small>Three.js</small></th><td>Rayo contra mallas y punto–círculo</td><td><code>raycaster.intersectObjects([...targets, ...statics])</code><br><code>hypot(Δx, Δy) &lt;= target.r + 3</code></td><td class="num">6002<br>1379</td><td>La mira del celular es un rayo desde la cámara. <code>ShootingRange</code> usa círculos en su campo 2D.</td></tr>
+  </tbody></table></div>
+  <footer class="pf"><span>Manual Técnico de Auditoría e Infraestructura</span><span>Santiago Colmenares · commit 6ba3a74</span><span>9 / 19</span></footer>
+</section>
+<section class="page ">
+  <header class="ph">
+    <p class="eyebrow">05 · Arquitectura de funciones</p>
+    <h2>Cuatro módulos, dos API globales y ninguna dependencia circular</h2>
+    <p class="lede">Cada archivo es una función autoejecutada con <code>"use strict"</code>. Lo público sale por <code>window</code> y las páginas fijan el orden de carga.</p>
+    
+  </header>
+  <div class="body"><div class="arch">
+    <div>
+      <h3 class="tt">Orden de carga por página</h3>
+      <table class="matrix"><thead><tr><th>Script</th><th>index</th><th>pixelteca</th><th>blog</th><th>contacto</th></tr></thead><tbody>
+      <tr><th>site.js <small>&lt;head&gt;</small></th><td>●</td><td>●</td><td>●</td><td>●</td></tr>
+      <tr><th>bootstrap.bundle 5.3.3</th><td>●</td><td>●</td><td>●</td><td>●</td></tr>
+      <tr><th>three.min.js r128</th><td>·</td><td>●</td><td>·</td><td>·</td></tr>
+      <tr><th>cartridges.js</th><td>●</td><td>●</td><td>·</td><td>·</td></tr>
+      <tr><th>hero.js</th><td>●</td><td>·</td><td>·</td><td>·</td></tr>
+      <tr><th>pixelteca.js</th><td>·</td><td>●</td><td>·</td><td>·</td></tr>
+      <tr><th>Script en línea <small>formulario</small></th><td>·</td><td>·</td><td>·</td><td>●</td></tr>
+      </tbody></table>
+      <div class="api">
+        <p><code>window.siteMotion</code> → <code>{ reduced, clamp, scrub }</code></p>
+        <p><code>window.Cartridges</code> → <code>{ GAMES, PIXEL_FONT, drawLabel, drawSign }</code></p>
+      </div>
+    </div>
+    <div>
+      <h3 class="tt">Dependencias entre módulos</h3>
+      <svg class="flow" viewBox="0 0 800 400" width="800" height="400" role="img">
+    <defs><marker id="m7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b197fc"/></marker></defs>
+    <path class="edge " d="M115 150 L115 96" marker-end="url(#m7)"/><path class="edge " d="M230 198 L285 198" marker-end="url(#m7)"/><path class="edge " d="M570 198 L515 198" marker-end="url(#m7)"/><path class="edge dash" d="M685 246 L685 300" marker-end="url(#m7)"/><rect class="n-proc" x="0" y="150" width="230" height="96" rx="10"/><text class="t-title  " x="115" y="186">hero.js</text><text class="t-code " x="115" y="211.5" xml:space="preserve">solo index.html</text><rect class="n-proc" x="0" y="0" width="230" height="96" rx="10"/><text class="t-title  " x="115" y="36">site.js</text><text class="t-code " x="115" y="61.5" xml:space="preserve">window.siteMotion</text><rect class="n-proc" x="285" y="150" width="230" height="96" rx="10"/><text class="t-title  " x="400" y="186">cartridges.js</text><text class="t-code " x="400" y="211.5" xml:space="preserve">window.Cartridges</text><rect class="n-proc" x="570" y="150" width="230" height="96" rx="10"/><text class="t-title  " x="685" y="186">pixelteca.js</text><text class="t-code " x="685" y="211.5" xml:space="preserve">solo pixelteca.html</text><rect class="n-stop" x="570" y="300" width="230" height="96" rx="48"/><text class="t-title  t-stop" x="685" y="336">Three.js r128</text><text class="t-code " x="685" y="361.5" xml:space="preserve">CDN · window.THREE</text><rect class="lbl-bg" x="79.5" y="111" width="221" height="24" rx="5"/><text class="lbl" x="190" y="123">reduced · clamp · scrub</text></svg>
+      <p class="note">La flecha indica «usa a». <code>pixelteca.js</code> funciona sin Three.js: si falta, <code>initScene()</code> devuelve <code>null</code> y queda la lista de cartuchos.</p>
+    </div>
+  </div>
+  <div class="cards c3">
+    <article class="card"><h3>Mejora progresiva</h3><p>Sin JavaScript el contenido se ve completo; sin WebGL queda el degradado; sin Three.js, la lista.</p></article>
+    <article class="card"><h3>Movimiento reducido</h3><p><code>site.js</code>, <code>hero.js</code> y <code>pixelteca.js</code> respetan <code>prefers-reduced-motion</code>.</p></article>
+    <article class="card"><h3>Bucles que descansan</h3><p>Cada bucle se detiene o deja de dibujar cuando no hay nada visible que mover.</p></article>
+  </div></div>
+  <footer class="pf"><span>Manual Técnico de Auditoría e Infraestructura</span><span>Santiago Colmenares · commit 6ba3a74</span><span>10 / 19</span></footer>
+</section>
+<section class="page ">
+  <header class="ph">
+    <p class="eyebrow">05 · Inventario de funciones</p>
+    <h2>18 funciones sostienen el movimiento y el arte de las etiquetas</h2>
+    <p class="lede">Extraído del AST con acorn. Tamaño en líneas. No incluye funciones flecha internas como <code>smooth</code> o <code>paintCovers</code>.</p>
+    
+  </header>
+  <div class="body"><div class="two tight">
+    <table class="fn"><caption>js/site.js · motor de movimiento</caption><thead><tr><th>Función</th><th class="num">Línea</th><th class="num">Tamaño</th><th>Responsabilidad</th></tr></thead><tbody>
+  <tr><td><code>measure</code></td><td class="num">24</td><td class="num">10</td><td>Recalcula el alto de ventana y la posición de cada scrub.</td></tr><tr><td><code>progress</code></td><td class="num">36</td><td class="num">5</td><td>Convierte el scroll en p ∈ [0, 1] según modo pin o view.</td></tr><tr><td><code>frame</code></td><td class="num">42</td><td class="num">18</td><td>Suaviza el scroll, aplica scrubs y actualiza la cabecera.</td></tr><tr><td><code>schedule</code></td><td class="num">61</td><td class="num">6</td><td>Pide rAF solo si no hay uno en cola.</td></tr><tr><td><code>scrub</code></td><td class="num">68</td><td class="num">5</td><td>API pública: registra una animación ligada al scroll.</td></tr><tr><td><code>setupReveals</code></td><td class="num">80</td><td class="num">22</td><td>Aparición en cascada con IntersectionObserver.</td></tr><tr><td><code>setupSplit</code></td><td class="num">104</td><td class="num">20</td><td>Parte los títulos [data-split] en palabras.</td></tr><tr><td><code>setupSpotlight</code></td><td class="num">126</td><td class="num">11</td><td>Brillo que sigue al cursor en las tarjetas.</td></tr>
+  </tbody></table>
+    <div class="stack">
+      <table class="fn"><caption>js/hero.js · portada WebGL</caption><thead><tr><th>Función</th><th class="num">Línea</th><th class="num">Tamaño</th><th>Responsabilidad</th></tr></thead><tbody>
+  <tr><td><code>compile</code></td><td class="num">152</td><td class="num">6</td><td>Compila un shader GLSL.</td></tr><tr><td><code>resize</code></td><td class="num">196</td><td class="num">11</td><td>Ajusta lienzo, viewport y uniforms.</td></tr><tr><td><code>draw</code></td><td class="num">208</td><td class="num">8</td><td>Envía uniforms y dibuja la malla de puntos.</td></tr><tr><td><code>loop</code></td><td class="num">254</td><td class="num">20</td><td>Bucle rAF: suaviza, dibuja y actualiza el código de tiempo.</td></tr>
+  </tbody></table>
+      <table class="fn"><caption>js/cartridges.js · catálogo y pixel art</caption><thead><tr><th>Función</th><th class="num">Línea</th><th class="num">Tamaño</th><th>Responsabilidad</th></tr></thead><tbody>
+  <tr><td><code>seeded</code></td><td class="num">163</td><td class="num">8</td><td>Generador pseudoaleatorio con semilla.</td></tr><tr><td><code>dither</code></td><td class="num">173</td><td class="num">9</td><td>Degradado con tramado Bayer 4 × 4.</td></tr><tr><td><code>sprite</code></td><td class="num">183</td><td class="num">10</td><td>Dibuja un sprite definido como texto.</td></tr><tr><td><code>pixelText</code></td><td class="num">194</td><td class="num">10</td><td>Texto pixel con sombra.</td></tr><tr><td><code>drawLabel</code></td><td class="num">319</td><td class="num">45</td><td>Compone la etiqueta 256 × 160 de un cartucho.</td></tr><tr><td><code>drawSign</code></td><td class="num">365</td><td class="num">16</td><td>Letrero con brillo para la escena 3D.</td></tr>
+  </tbody></table>
+    </div>
+  </div></div>
+  <footer class="pf"><span>Manual Técnico de Auditoría e Infraestructura</span><span>Santiago Colmenares · commit 6ba3a74</span><span>11 / 19</span></footer>
+</section>
+<section class="page ">
+  <header class="ph">
+    <p class="eyebrow">05 · Inventario de funciones · js/pixelteca.js</p>
+    <h2>Pixelteca reúne 21 funciones, pero initScene ocupa 501 de sus 885 líneas</h2>
+    <p class="lede">Las siete funciones desde <code>tween</code> viven dentro de <code>initScene</code>. Es el principal candidato a dividirse en módulos (ver página 19).</p>
+    
+  </header>
+  <div class="body"><div class="two tight"><table class="fn"><thead><tr><th>Función</th><th class="num">Línea</th><th class="num">Tamaño</th><th>Responsabilidad</th></tr></thead><tbody>
+  <tr class=""><td><code>readSoundPref</code></td><td class="num">118</td><td class="num">7</td><td>Lee la preferencia de sonido.</td></tr><tr class=""><td><code>setSound</code></td><td class="num">126</td><td class="num">10</td><td>Guarda y refleja la preferencia.</td></tr><tr class=""><td><code>select</code></td><td class="num">138</td><td class="num">28</td><td>Cambia de cartucho y actualiza la ficha.</td></tr><tr class=""><td><code>labelFor</code></td><td class="num">171</td><td class="num">4</td><td>Cachea la etiqueta de cada cartucho.</td></tr><tr class=""><td><code>drawCover</code></td><td class="num">176</td><td class="num">6</td><td>Pinta la carátula seleccionada.</td></tr><tr class=""><td><code>async play</code></td><td class="num">183</td><td class="num">14</td><td>Bloquea con busy, inserta y lanza el CRT.</td></tr><tr class=""><td><code>later</code></td><td class="num">204</td><td class="num">3</td><td>setTimeout registrado para cancelarlo.</td></tr><tr class=""><td><code>addLog</code></td><td class="num">208</td><td class="num">5</td><td>Añade una línea al registro del CRT.</td></tr><tr class=""><td><code>runCRT</code></td><td class="num">214</td><td class="num">42</td><td>Secuencia de carga estilo televisor.</td></tr><tr class=""><td><code>launch</code></td><td class="num">257</td><td class="num">5</td><td>Limpia temporizadores y abre el juego.</td></tr><tr class=""><td><code>startNoise</code></td><td class="num">263</td><td class="num">23</td><td>Ruido de TV en canvas con rAF.</td></tr>
+  </tbody></table><table class="fn"><thead><tr><th>Función</th><th class="num">Línea</th><th class="num">Tamaño</th><th>Responsabilidad</th></tr></thead><tbody>
+  <tr class=""><td><code>stopNoise</code></td><td class="num">287</td><td class="num">3</td><td>Cancela el ruido.</td></tr><tr class=""><td><code>resetAll</code></td><td class="num">292</td><td class="num">11</td><td>Restaura todo al volver con «atrás».</td></tr><tr class="row-bad"><td><code>initScene</code></td><td class="num">305</td><td class="num">501</td><td>Construye la escena Three.js; devuelve { insert, reset }.</td></tr><tr class=""><td><code>tween</code></td><td class="num">588</td><td class="num">5</td><td>Promesa de animación con easing.</td></tr><tr class=""><td><code>stepTweens</code></td><td class="num">594</td><td class="num">10</td><td>Avanza los tweens activos.</td></tr><tr class=""><td><code>async insert</code></td><td class="num">607</td><td class="num">37</td><td>Secuencia de inserción del cartucho.</td></tr><tr class=""><td><code>reset</code></td><td class="num">645</td><td class="num">14</td><td>Deshace la inserción.</td></tr><tr class=""><td><code>pick</code></td><td class="num">668</td><td class="num">7</td><td>Raycast del puntero contra hitTargets.</td></tr><tr class=""><td><code>resize</code></td><td class="num">725</td><td class="num">8</td><td>Ajusta render y cámara.</td></tr><tr class=""><td><code>frame</code></td><td class="num">740</td><td class="num">62</td><td>Bucle de render de la escena.</td></tr>
+  </tbody></table></div></div>
+  <footer class="pf"><span>Manual Técnico de Auditoría e Infraestructura</span><span>Santiago Colmenares · commit 6ba3a74</span><span>12 / 19</span></footer>
+</section>
+<section class="page ">
+  <header class="ph">
+    <p class="eyebrow">05 · Métricas de código</p>
+    <h2>Los juegos concentran el 94 % de las líneas de JavaScript</h2>
+    <p class="lede">28.919 líneas y 2.466 funciones de todo tipo en 10 archivos. Se excluye <code>three.min.js</code> por ser una biblioteca de terceros.</p>
+    
+  </header>
+  <div class="body"><div class="metrics">
+    <div class="m-names"><span class="m-h">Archivo</span><span>site.js</span><span>hero.js</span><span>cartridges.js</span><span>pixelteca.js</span><span>GALAXHELL</span><span>Goblinz Massacre</span><span>Goblinz · weapons3d</span><span>Nachthexen</span><span>Dimension Strikers</span><span>Fórmula Azul</span></div>
+    <div class="m-col"><span class="m-h">Líneas</span><div class="mrow"><span class="m-bar"><i class="hi" style="width:1.9380323416862115%"></i></span><span class="m-val">157</span></div><div class="mrow"><span class="m-bar"><i class="hi" style="width:3.419330946796692%"></i></span><span class="m-val">277</span></div><div class="mrow"><span class="m-bar"><i class="hi" style="width:4.727811381310949%"></i></span><span class="m-val">383</span></div><div class="mrow"><span class="m-bar"><i class="hi" style="width:10.924577212689792%"></i></span><span class="m-val">885</span></div><div class="mrow"><span class="m-bar"><i class="" style="width:37.88421182570053%"></i></span><span class="m-val">3.069</span></div><div class="mrow"><span class="m-bar"><i class="" style="width:30.872731761510924%"></i></span><span class="m-val">2.501</span></div><div class="mrow"><span class="m-bar"><i class="" style="width:10.690038266880633%"></i></span><span class="m-val">866</span></div><div class="mrow"><span class="m-bar"><i class="" style="width:78.21256634983335%"></i></span><span class="m-val">6.336</span></div><div class="mrow"><span class="m-bar"><i class="" style="width:100%"></i></span><span class="m-val">8.101</span></div><div class="mrow"><span class="m-bar"><i class="" style="width:78.31131959017405%"></i></span><span class="m-val">6.344</span></div></div>
+    <div class="m-col"><span class="m-h">Funciones (declaradas, flecha y métodos)</span><div class="mrow"><span class="m-bar"><i class="hi" style="width:3.599374021909233%"></i></span><span class="m-val">23</span></div><div class="mrow"><span class="m-bar"><i class="hi" style="width:2.97339593114241%"></i></span><span class="m-val">19</span></div><div class="mrow"><span class="m-bar"><i class="hi" style="width:2.97339593114241%"></i></span><span class="m-val">19</span></div><div class="mrow"><span class="m-bar"><i class="hi" style="width:13.302034428794993%"></i></span><span class="m-val">85</span></div><div class="mrow"><span class="m-bar"><i class="" style="width:42.09702660406886%"></i></span><span class="m-val">269</span></div><div class="mrow"><span class="m-bar"><i class="" style="width:50.70422535211267%"></i></span><span class="m-val">324</span></div><div class="mrow"><span class="m-bar"><i class="" style="width:9.233176838810643%"></i></span><span class="m-val">59</span></div><div class="mrow"><span class="m-bar"><i class="" style="width:78.40375586854461%"></i></span><span class="m-val">501</span></div><div class="mrow"><span class="m-bar"><i class="" style="width:82.62910798122066%"></i></span><span class="m-val">528</span></div><div class="mrow"><span class="m-bar"><i class="" style="width:100%"></i></span><span class="m-val">639</span></div></div>
+    <div class="m-side">
+      <article class="tile"><strong>70</strong><span>Clases, todas en tres juegos</span></article>
+      <article class="tile"><strong>25</strong><span>Llamadas a requestAnimationFrame</span></article>
+      <article class="tile"><strong>136</strong><span>Llamadas a addEventListener</span></article>
+    </div>
+  </div>
+  <p class="legend-inline"><i class="hi"></i>Módulos del sitio <i></i>Juegos</p></div>
+  <footer class="pf"><span>Manual Técnico de Auditoría e Infraestructura</span><span>Santiago Colmenares · commit 6ba3a74</span><span>13 / 19</span></footer>
+</section>
+<section class="page ">
+  <header class="ph">
+    <p class="eyebrow">06 · Control de versiones</p>
+    <h2>Cuatro commits en main, sincronizados con GitHub</h2>
+    <p class="lede">Al auditar, <code>git status</code> reportó <code>main...origin/main</code> sin cambios pendientes. Horas en UTC−5.</p>
+    
+  </header>
+  <div class="body"><div class="git">
+    <ol class="timeline">
+      <li><div class="tl-h"><code>245d3ba</code><time>5 oct 2026, 16:32</time></div><strong>Initial commit</strong><p>Crea el repositorio con <code>.gitattributes</code>.</p></li>
+      <li><div class="tl-h"><code>8362f07</code><time>5 oct 2026, 16:36</time></div><strong>Version 1.0</strong><span class="diff">19 archivos · +1.470</span><p>Sitio base: inicio, blog, contacto, estilos e imágenes.</p></li>
+      <li><div class="tl-h"><code>e3e5c92</code><time>27 oct 2026, 13:18</time></div><strong>version 1.1 pagina web</strong><span class="diff">104 archivos · +38.593 −4</span><p>Agrega los cinco juegos, la Pixelteca y <code>pixelteca.js</code>.</p></li>
+      <li><div class="tl-h"><code>6ba3a74</code><time>31 oct 2026, 09:48</time></div><strong>version 1.2</strong><span class="diff">24 archivos · +2.806 −722</span><p>Crea <code>site.js</code>, <code>hero.js</code> y <code>cartridges.js</code>; ajusta páginas y juegos.</p></li>
+    </ol>
+    <figure class="shot"><img src="evidencia/gh-commits.png" alt="Historial de commits de la rama main en GitHub"><figcaption>Historial público de <code>main</code> en GitHub, capturado el 1 nov 2026.</figcaption></figure>
+  </div>
+  <div class="tiles slim">
+    <article class="tile"><strong>4</strong><span>Commits en la rama main</span></article>
+    <article class="tile"><strong>1</strong><span>Rama, sin ramas de trabajo</span></article>
+    <article class="tile"><strong>0</strong><span>Etiquetas de versión</span></article>
+    <article class="tile"><strong>1</strong><span>Autor: colmenaressan27</span></article>
+  </div></div>
+  <footer class="pf"><span>Manual Técnico de Auditoría e Infraestructura</span><span>Santiago Colmenares · commit 6ba3a74</span><span>14 / 19</span></footer>
+</section>
+<section class="page ">
+  <header class="ph">
+    <p class="eyebrow">06 · Repositorio y despliegue real</p>
+    <h2>GitHub Pages publica el sitio desde main</h2>
+    <p class="lede">El flujo <code>pages-build-deployment</code> corrió 4 veces: 3 con éxito y 1 cancelada, seguida de otra ejecución exitosa sobre el mismo commit.</p>
+    
+  </header>
+  <div class="body"><div class="two tight">
+    <figure class="shot crop"><img src="evidencia/gh-repo.png" alt="Repositorio PaginawebPersonal en GitHub"><figcaption>Repositorio público: 1 rama, 0 etiquetas, 4 commits.</figcaption></figure>
+    <figure class="shot crop"><img src="evidencia/gh-actions.png" alt="Ejecuciones de GitHub Actions"><figcaption>GitHub Actions: las 4 ejecuciones del flujo de Pages.</figcaption></figure>
+  </div>
+  <table class="kv deploy"><thead><tr><th>Despliegue (API de GitHub)</th><th>Entorno</th><th>Creado (UTC)</th><th>Commit</th><th>Aplicación</th></tr></thead><tbody>
+    <tr><th>7460257018</th><td>github-pages</td><td>31 oct 2026, 15:03:29</td><td><code>6ba3a74</code></td><td>github-pages</td></tr>
+    <tr><th>7460123937</th><td>github-pages</td><td>31 oct 2026, 14:51:28</td><td><code>6ba3a74</code></td><td>github-pages</td></tr>
+    <tr><th>7370267915</th><td>github-pages</td><td>27 oct 2026, 20:59:22</td><td><code>e3e5c92</code></td><td>github-pages</td></tr>
+  </tbody></table></div>
+  <footer class="pf"><span>Manual Técnico de Auditoría e Infraestructura</span><span>Santiago Colmenares · commit 6ba3a74</span><span>15 / 19</span></footer>
+</section>
+<section class="page ">
+  <header class="ph">
+    <p class="eyebrow">06 · Panel de despliegue en Vercel</p>
+    <h2><span class="if-no-vercel">No hay un despliegue en Vercel verificable para este proyecto</span><span class="if-vercel">Panel de despliegue en Vercel</span></h2>
+    <p class="lede"><span class="if-no-vercel">El panel de Vercel es privado y requiere la cuenta del propietario. Esta es la comprobación hecha desde fuera; no se incluye ninguna imagen simulada.</span><span class="if-vercel">Captura aportada por el propietario de la cuenta.</span></p>
+    
+  </header>
+  <div class="body"><div class="vercel-shot if-vercel"><img src="evidencia/vercel-panel.png" alt="Panel de despliegue en Vercel" onload="document.documentElement.classList.add('has-vercel')"></div>
+  <div class="two if-no-vercel">
+    <div><h3 class="tt">Comprobaciones realizadas</h3>
+    <table class="kv check"><tbody>
+      <tr><th>Despliegues en GitHub</th><td>3 registrados, todos en <code>github-pages</code></td></tr>
+      <tr><th>Entornos del repositorio</th><td>Solo <code>github-pages</code></td></tr>
+      <tr><th>Checks del commit 6ba3a74</th><td>9 de <code>github-actions</code>, 0 de Vercel</td></tr>
+      <tr><th>Archivos del repositorio</th><td>Sin <code>vercel.json</code>, <code>.vercel</code> ni menciones</td></tr>
+      <tr><th>URL *.vercel.app probadas</th><td>25 nombres: 20 sin sitio y 5 de terceros</td></tr>
+    </tbody></table>
+    <p class="note">Límite de esta prueba: un despliegue subido con la CLI de Vercel no deja rastro en GitHub. Solo el propietario puede descartarlo.</p></div>
+    <div><h3 class="tt">Acción para cerrar el requisito</h3>
+    <ol class="steps">
+      <li>En vercel.com, elegir <b>Add New → Project</b> e importar <code>PaginawebPersonal</code> desde GitHub.</li>
+      <li>Dejar <b>Framework Preset: Other</b>, sin comando de compilación, y pulsar <b>Deploy</b>.</li>
+      <li>Abrir la pestaña <b>Deployments</b> y capturar el despliegue en estado <b>Ready</b>.</li>
+      <li>Guardar la imagen como <code>evidencia/vercel-panel.png</code> y ejecutar <code>generar-pdf.ps1</code>: esta página y el dictamen se actualizan solos.</li>
+    </ol></div>
+  </div>
+  <div class="live if-no-vercel">
+    <div><h3 class="tt">Producción real hoy: GitHub Pages</h3>
+    <p class="note">El sitio responde HTTP 200 en <code>colmenaressan27.github.io/PaginawebPersonal</code> y sus 14 archivos auditados son idénticos al repositorio.</p></div>
+    <figure class="shot"><img src="evidencia/site-desktop.png" alt="Inicio del sitio publicado en GitHub Pages"><figcaption>Inicio publicado.</figcaption></figure>
+    <figure class="shot"><img src="evidencia/pixelteca-desktop.png" alt="Pixelteca publicada en GitHub Pages"><figcaption>Pixelteca publicada.</figcaption></figure>
+  </div></div>
+  <footer class="pf"><span>Manual Técnico de Auditoría e Infraestructura</span><span>Santiago Colmenares · commit 6ba3a74</span><span>16 / 19</span></footer>
+</section>
+<section class="page ">
+  <header class="ph">
+    <p class="eyebrow">07 · Auditoría de rendimiento</p>
+    <h2>Lighthouse móvil: Inicio llega a 89; Pixelteca se queda en 74</h2>
+    <p class="lede">Tres corridas por página sobre el sitio publicado; la tabla muestra la corrida mediana. Mínimo exigido: 85/100.</p>
+    
+  </header>
+  <div class="body"><table class="lh"><thead><tr><th>Página</th><th class="num">Rendimiento</th><th class="num">Corridas</th><th class="num">FCP</th><th class="num">LCP</th><th class="num">TBT</th><th class="num">CLS</th><th class="num">SI</th><th class="num">Accesib.</th><th class="num">Prácticas</th><th class="num">SEO</th><th>Mínimo 85</th></tr></thead><tbody><tr class=""><th>Inicio</th>
+    <td class="num big">89</td><td class="num dim">88 · 89 · 90</td>
+    <td class="num">2,1 s</td><td class="num">3,0 s</td><td class="num">120 ms</td><td class="num">0</td><td class="num">4,4 s</td>
+    <td class="num">96</td><td class="num">100</td><td class="num">100</td>
+    <td><span class="st st-ok"><i>✓</i>Cumple</span></td></tr><tr class="row-bad"><th>Pixelteca</th>
+    <td class="num big">74</td><td class="num dim">73 · 74 · 79</td>
+    <td class="num">2,8 s</td><td class="num">3,6 s</td><td class="num">360 ms</td><td class="num">0</td><td class="num">4,8 s</td>
+    <td class="num">100</td><td class="num">100</td><td class="num">100</td>
+    <td><span class="st st-bad"><i>✕</i>No cumple</span></td></tr><tr class=""><th>Notas (blog)</th>
+    <td class="num big">92</td><td class="num dim">89 · 92 · 92</td>
+    <td class="num">2,1 s</td><td class="num">2,9 s</td><td class="num">40 ms</td><td class="num">0</td><td class="num">3,0 s</td>
+    <td class="num">100</td><td class="num">100</td><td class="num">100</td>
+    <td><span class="st st-ok"><i>✓</i>Cumple</span></td></tr><tr class=""><th>Contacto</th>
+    <td class="num big">92</td><td class="num dim">91 · 92 · 92</td>
+    <td class="num">2,1 s</td><td class="num">2,9 s</td><td class="num">90 ms</td><td class="num">0</td><td class="num">3,1 s</td>
+    <td class="num">100</td><td class="num">100</td><td class="num">100</td>
+    <td><span class="st st-ok"><i>✓</i>Cumple</span></td></tr></tbody></table>
+  <div class="lh-ev">
+    <figure class="shot"><img src="evidencia/lh-index-top.png" alt="Reporte de Lighthouse de la página de inicio"><figcaption>Inicio: reporte original, corrida mediana.</figcaption></figure>
+    <figure class="shot"><img src="evidencia/lh-pixelteca-top.png" alt="Reporte de Lighthouse de la Pixelteca"><figcaption>Pixelteca: reporte original, corrida mediana.</figcaption></figure>
+    <div class="method"><h3 class="tt">Condiciones de la medición</h3>
+      <table class="kv"><tbody>
+        <tr><th>Herramienta</th><td>Lighthouse 13.6.0</td></tr>
+        <tr><th>Fecha</th><td>1 nov 2026</td></tr>
+        <tr><th>Dispositivo</th><td>moto g power (2022), 412 × 823</td></tr>
+        <tr><th>Red simulada</th><td>150 ms RTT · 1,6 Mbit/s</td></tr>
+        <tr><th>CPU simulada</th><td>4× más lenta</td></tr>
+        <tr><th>WebGL</th><td>Por software (SwiftShader)</td></tr>
+      </tbody></table>
+      <p class="note">Los reportes completos están en <code>evidencia/lighthouse/</code>.</p>
+    </div>
+  </div></div>
+  <footer class="pf"><span>Manual Técnico de Auditoría e Infraestructura</span><span>Santiago Colmenares · commit 6ba3a74</span><span>17 / 19</span></footer>
+</section>
+<section class="page ">
+  <header class="ph">
+    <p class="eyebrow">07 · Causas del resultado</p>
+    <h2>Pixelteca evalúa 5,2 veces más script que Inicio al arrancar</h2>
+    <p class="lede">Todas las páginas comparten CSS y fuentes bloqueantes. Pixelteca suma Three.js y la construcción completa de la escena 3D.</p>
+    
+  </header>
+  <div class="body"><div class="causes">
+    <div><h3 class="tt">Evaluación de script en el hilo principal, ms</h3><div class="bars"><div class="bar-row"><span class="bar-name">Inicio</span><span class="bar-track"><i class="" style="width:19.10705712914066%"></i></span><span class="bar-val">398</span></div><div class="bar-row"><span class="bar-name">Pixelteca</span><span class="bar-track"><i class="hi" style="width:100%"></i></span><span class="bar-val">2.083</span></div><div class="bar-row"><span class="bar-name">Notas (blog)</span><span class="bar-track"><i class="" style="width:1.2962073931829092%"></i></span><span class="bar-val">27</span></div><div class="bar-row"><span class="bar-name">Contacto</span><span class="bar-track"><i class="" style="width:1.728276524243879%"></i></span><span class="bar-val">36</span></div></div></div>
+    <div><h3 class="tt">Ahorro estimado por recursos bloqueantes, ms</h3><div class="bars"><div class="bar-row"><span class="bar-name">Inicio</span><span class="bar-track"><i class="" style="width:65.10416666666666%"></i></span><span class="bar-val">1.250</span></div><div class="bar-row"><span class="bar-name">Pixelteca</span><span class="bar-track"><i class="hi" style="width:100%"></i></span><span class="bar-val">1.920</span></div><div class="bar-row"><span class="bar-name">Notas (blog)</span><span class="bar-track"><i class="" style="width:64.58333333333334%"></i></span><span class="bar-val">1.240</span></div><div class="bar-row"><span class="bar-name">Contacto</span><span class="bar-track"><i class="" style="width:65.10416666666666%"></i></span><span class="bar-val">1.250</span></div></div></div>
+  </div>
+  <table class="kv cause"><thead><tr><th>Causa medida</th><th>Dato de Lighthouse</th><th>Efecto</th></tr></thead><tbody>
+    <tr><th>Three.js se carga de forma síncrona</th><td>119 KiB transferidos · 63 KiB sin usar</td><td>Aporta hasta 1.879 ms al arranque de Pixelteca</td></tr>
+    <tr><th><code>initScene()</code> arma toda la escena al cargar</th><td><code>pixelteca.js</code>: 2.041 ms de script simulado</td><td>TBT entre 220 y 360 ms; FCP de 2,8 s</td></tr>
+    <tr><th>Bootstrap CSS bloquea el primer pintado</th><td>30 KiB · 29 KiB sin usar en Inicio</td><td>Afecta a las cuatro páginas</td></tr>
+  </tbody></table>
+  <div class="cards c3">
+    <article class="card"><h3>Inicio pasa con poco margen</h3><p>Sus corridas fueron 88, 89 y 90: entre 3 y 5 puntos sobre el mínimo.</p></article>
+    <article class="card"><h3>A Pixelteca le faltan 11 puntos</h3><p>Es la única página bajo 85, y lo está en las tres corridas: 73, 74 y 79.</p></article>
+    <article class="card"><h3>Sin saltos de diseño</h3><p>CLS de 0 en las cuatro páginas: el contenido no se mueve mientras carga.</p></article>
+  </div>
+  <p class="note wide">Medición con WebGL por software: en un teléfono con GPU el costo real puede ser menor.</p></div>
+  <footer class="pf"><span>Manual Técnico de Auditoría e Infraestructura</span><span>Santiago Colmenares · commit 6ba3a74</span><span>18 / 19</span></footer>
+</section>
+<section class="page ">
+  <header class="ph">
+    <p class="eyebrow">08 · Hallazgos y plan de acción</p>
+    <h2><span class="if-no-vercel">Dos acciones cierran el dictamen; las demás mejoran el mantenimiento</span><span class="if-vercel">Una acción cierra el dictamen; las demás mejoran el mantenimiento</span></h2>
+    <p class="lede">Prioridad según el efecto sobre el dictamen. Esta auditoría no modificó el sitio: las acciones siguen pendientes.</p>
+    
+  </header>
+  <div class="body"><table class="plan"><thead><tr><th>Prioridad</th><th>Hallazgo</th><th>Evidencia</th><th>Acción recomendada</th></tr></thead><tbody>
+    <tr class="if-no-vercel-row"><td><span class="st st-bad"><i>✕</i>Alta</span></td><th>Sin panel de Vercel</th><td>Solo despliegues de GitHub Pages (p. 16)</td><td>Importar el repositorio en Vercel y adjuntar la captura.</td></tr>
+    <tr><td><span class="st st-bad"><i>✕</i>Alta</span></td><th>Pixelteca bajo el mínimo móvil</th><td>74/100; TBT hasta 360 ms (p. 17–18)</td><td>Cargar Three.js e <code>initScene()</code> bajo demanda, cuando la escena se acerque a la pantalla.</td></tr>
+    <tr><td><span class="st st-warn"><i>!</i>Media</span></td><th>CSS y fuentes bloqueantes</th><td>Entre 1,24 y 1,92 s estimados en las 4 páginas</td><td>Reducir Bootstrap a lo que se usa y cargar menos variantes de fuente.</td></tr>
+    <tr><td><span class="st st-warn"><i>!</i>Media</span></td><th>ARIA prohibido en la portada</th><td><code>aria-label</code> sobre <code>&lt;p&gt;</code>, <code>hero.js:32</code>; Accesibilidad 96</td><td>Quitar <code>aria-label</code> y <code>aria-hidden</code>: las palabras ya se leen en orden.</td></tr>
+    <tr><td><span class="st st-warn"><i>!</i>Media</span></td><th><code>initScene()</code> demasiado grande</th><td>501 de 885 líneas (p. 12)</td><td>Separar construcción, animación, entrada y render en módulos.</td></tr>
+    <tr><td><span class="st st-low"><i>·</i>Baja</span></td><th>Historial poco descriptivo</th><td>Mensajes como «version 1.2»; 0 etiquetas</td><td>Escribir mensajes por cambio y etiquetar <code>v1.0</code>, <code>v1.1</code> y <code>v1.2</code>.</td></tr>
+    <tr><td><span class="st st-low"><i>·</i>Baja</span></td><th>Caché corta en estáticos</th><td><code>max-age=600</code>, fijo en GitHub Pages</td><td>Si Vercel pasa a producción, definir caché larga en <code>vercel.json</code>.</td></tr>
+  </tbody></table></div>
+  <footer class="pf"><span>Manual Técnico de Auditoría e Infraestructura</span><span>Santiago Colmenares · commit 6ba3a74</span><span>19 / 19</span></footer>
+</section>
+</body>
+</html>
