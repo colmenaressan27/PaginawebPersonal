@@ -27,6 +27,30 @@
   --font-pixel: "Press Start 2P", "IBM Plex Mono", monospace; /* solo se carga en pixelteca.html */
 }
 
+/* Los tres tonos de acento están registrados para que el botón del nombre (js/main.js)
+   los cambie en :root y toda la página haga la transición a la vez. */
+@property --violet {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #6f42c1;
+}
+
+@property --violet-deep {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #593196;
+}
+
+@property --violet-soft {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #b197fc;
+}
+
+:root {
+  transition: --violet 0.9s var(--ease-soft), --violet-deep 0.9s var(--ease-soft), --violet-soft 0.9s var(--ease-soft);
+}
+
 /* 2. Base y Modelo de Caja ------------------------------------------------- */
 *,
 *::before,
@@ -203,6 +227,15 @@ a:focus {
   color: var(--violet-soft);
 }
 
+/* El logo sigue el color de acento (el botón del nombre puede cambiarlo) */
+.navbar-brand svg rect {
+  fill: var(--violet);
+}
+
+.navbar-brand svg circle {
+  fill: var(--violet-soft);
+}
+
 .navbar .nav-link {
   position: relative;
   color: var(--muted);
@@ -264,7 +297,7 @@ a:focus {
 .btn-violet:focus {
   background-color: var(--violet-deep);
   color: #fff;
-  box-shadow: 0 12px 34px rgba(111, 66, 193, 0.5);
+  box-shadow: 0 12px 34px color-mix(in srgb, var(--violet) 50%, transparent);
 }
 
 .btn-ghost {
@@ -324,13 +357,6 @@ a:focus {
   );
 }
 
-/* Tono de la señal: lo cambia el botón del nombre (js/main.js). Registrada para que se anime. */
-@property --signal-soft {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #b197fc;
-}
-
 .opening {
   position: relative;
   margin-top: calc(var(--header-h) * -1); /* la barra flota sobre la portada */
@@ -348,7 +374,7 @@ a:focus {
   padding: calc(var(--header-h) + 2rem) 1.25rem 5rem;
   overflow: hidden;
   text-align: center;
-  background-image: radial-gradient(ellipse at 50% 85%, var(--signal-glow, rgba(111, 66, 193, 0.5)), transparent 65%);
+  background-image: radial-gradient(ellipse at 50% 85%, color-mix(in srgb, var(--violet) 50%, transparent), transparent 65%);
 }
 
 .opening__canvas {
@@ -387,8 +413,6 @@ a:focus {
 
 .opening__title .hero__role {
   margin-inline: auto;
-  color: var(--signal-soft, var(--violet-soft));
-  transition: color 0.9s var(--ease-soft);
 }
 
 .opening__title h1 {
@@ -411,7 +435,7 @@ a:focus {
 }
 
 .opening__name:focus-visible {
-  outline: 3px solid var(--signal-soft, var(--violet-soft));
+  outline: 3px solid var(--violet-soft);
   outline-offset: 0.08em;
 }
 
@@ -566,7 +590,7 @@ a:focus {
   width: 2px;
   margin-left: -1px;
   background-color: var(--violet-soft);
-  box-shadow: 0 0 18px 2px rgba(177, 151, 252, 0.7);
+  box-shadow: 0 0 18px 2px color-mix(in srgb, var(--violet-soft) 70%, transparent);
   pointer-events: none;
 }
 
@@ -661,7 +685,7 @@ a:focus {
 .work:focus-within {
   border-color: var(--violet);
   transform: translateY(-6px);
-  box-shadow: 0 24px 60px rgba(111, 66, 193, 0.22);
+  box-shadow: 0 24px 60px color-mix(in srgb, var(--violet) 22%, transparent);
 }
 
 .work__frame {
@@ -743,7 +767,7 @@ a:focus {
 }
 
 .frame-2 {
-  background-image: repeating-radial-gradient(circle at 80% 20%, rgba(177, 151, 252, 0.28) 0 3px, transparent 3px 16px),
+  background-image: repeating-radial-gradient(circle at 80% 20%, color-mix(in srgb, var(--violet-soft) 28%, transparent) 0 3px, transparent 3px 16px),
     linear-gradient(160deg, var(--violet-deep) 0, #101010 70%);
 }
 
@@ -752,8 +776,8 @@ a:focus {
 }
 
 .frame-4 {
-  background-image: linear-gradient(90deg, rgba(111, 66, 193, 0.5) 0 2px, transparent 2px 100%),
-    linear-gradient(0deg, rgba(111, 66, 193, 0.5) 0 2px, transparent 2px 100%),
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--violet) 50%, transparent) 0 2px, transparent 2px 100%),
+    linear-gradient(0deg, color-mix(in srgb, var(--violet) 50%, transparent) 0 2px, transparent 2px 100%),
     linear-gradient(200deg, #241640, #0f0f0f);
   background-size: 26px 26px, 26px 26px, cover;
 }
@@ -959,7 +983,7 @@ a:focus {
   background-color: var(--panel-alt);
   color: var(--paper);
   border-color: var(--violet);
-  box-shadow: 0 0 0 0.22rem rgba(111, 66, 193, 0.3);
+  box-shadow: 0 0 0 0.22rem color-mix(in srgb, var(--violet) 30%, transparent);
 }
 
 .form-control::placeholder {
@@ -978,7 +1002,7 @@ a:focus {
 
 .form-check-input:focus {
   border-color: var(--violet);
-  box-shadow: 0 0 0 0.22rem rgba(111, 66, 193, 0.3);
+  box-shadow: 0 0 0 0.22rem color-mix(in srgb, var(--violet) 30%, transparent);
 }
 
 .form-check-label {
@@ -1042,7 +1066,7 @@ a:focus {
   padding: 0.9rem 1.1rem;
   border: 1px solid var(--violet);
   border-radius: var(--radius-sm);
-  background-color: rgba(111, 66, 193, 0.15);
+  background-color: color-mix(in srgb, var(--violet) 15%, transparent);
   font-size: 0.94rem;
 }
 
@@ -1070,7 +1094,7 @@ a:focus {
 /* 11. Cierre y pie de página ----------------------------------------------- */
 .closer {
   background-color: var(--panel);
-  background-image: linear-gradient(135deg, rgba(111, 66, 193, 0.35), transparent 62%);
+  background-image: linear-gradient(135deg, color-mix(in srgb, var(--violet) 35%, transparent), transparent 62%);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: clamp(2rem, 5vw, 3.25rem);
@@ -1174,7 +1198,7 @@ a:focus {
   position: relative;
   padding-block: var(--block);
   overflow: hidden;
-  background-image: radial-gradient(ellipse 75% 60% at 50% 0, rgba(111, 66, 193, 0.3), transparent 72%);
+  background-image: radial-gradient(ellipse 75% 60% at 50% 0, color-mix(in srgb, var(--violet) 30%, transparent), transparent 72%);
 }
 
 .teaser__head {
@@ -1241,7 +1265,7 @@ a:focus {
 .rail__card:focus-visible {
   color: var(--paper);
   transform: translateY(-8px) scale(1.02);
-  box-shadow: 0 0 0 1px var(--violet-soft), 0 20px 50px rgba(111, 66, 193, 0.5);
+  box-shadow: 0 0 0 1px var(--violet-soft), 0 20px 50px color-mix(in srgb, var(--violet) 50%, transparent);
 }
 
 .rail__card canvas {
@@ -1279,7 +1303,7 @@ a:focus {
   font-size: clamp(1.9rem, 6.5vw, 3.4rem);
   letter-spacing: 0;
   line-height: 1.25;
-  text-shadow: 4px 4px 0 var(--violet-deep), 0 0 28px rgba(111, 66, 193, 0.55);
+  text-shadow: 4px 4px 0 var(--violet-deep), 0 0 28px color-mix(in srgb, var(--violet) 55%, transparent);
 }
 
 .pixelteca__title span {
@@ -1442,7 +1466,7 @@ a:focus {
   flex: 1 1 18rem;
   min-width: 0;
   background-color: var(--panel);
-  background-image: linear-gradient(160deg, rgba(111, 66, 193, 0.28), transparent 55%);
+  background-image: linear-gradient(160deg, color-mix(in srgb, var(--violet) 28%, transparent), transparent 55%);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 1.6rem;
@@ -1459,7 +1483,7 @@ a:focus {
   border: 3px solid #2c2c32;
   border-radius: var(--radius-sm);
   image-rendering: pixelated;
-  box-shadow: 0 0 0 1px var(--line), 0 10px 30px rgba(111, 66, 193, 0.25);
+  box-shadow: 0 0 0 1px var(--line), 0 10px 30px color-mix(in srgb, var(--violet) 25%, transparent);
 }
 
 .cart-info.is-swapping .cart-info__cover {
@@ -1535,7 +1559,7 @@ a:focus {
   padding: 0.7rem 0.9rem;
   font-size: 0.84rem;
   color: var(--muted);
-  background-color: rgba(111, 66, 193, 0.14);
+  background-color: color-mix(in srgb, var(--violet) 14%, transparent);
   border-left: 3px solid var(--violet);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
@@ -1560,7 +1584,7 @@ a:focus {
 
 .shelf li.is-active,
 .shelf li:focus-within {
-  filter: drop-shadow(0 0 10px rgba(177, 151, 252, 0.75));
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--violet-soft) 75%, transparent));
   transform: translateY(-5px);
 }
 
@@ -1973,12 +1997,12 @@ a:focus {
 
 .split__word {
   display: inline-block;
-  background-image: linear-gradient(180deg, #fff 35%, var(--signal-soft, var(--violet-soft)) 100%);
+  background-image: linear-gradient(180deg, #fff 35%, var(--violet-soft) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   transform: translateY(112%);
-  transition: transform 1.35s var(--ease-out) var(--reveal-delay, 0ms), --signal-soft 0.9s var(--ease-soft);
+  transition: transform 1.35s var(--ease-out) var(--reveal-delay, 0ms);
 }
 
 .is-in > .split > .split__word {
@@ -2021,7 +2045,7 @@ a:focus {
   border-radius: inherit;
   opacity: 0;
   pointer-events: none;
-  background-image: radial-gradient(26rem circle at var(--mx, 50%) var(--my, 50%), rgba(177, 151, 252, 0.15), transparent 68%);
+  background-image: radial-gradient(26rem circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--violet-soft) 15%, transparent), transparent 68%);
   transition: opacity 0.5s var(--ease-soft);
 }
 
