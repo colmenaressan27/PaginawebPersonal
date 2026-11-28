@@ -1606,6 +1606,11 @@ a:focus {
   --spine-b: #1462d4;
 }
 
+.spine--florida {
+  --spine-a: #ffd54a;
+  --spine-b: #ff4fa3;
+}
+
 /* Pantalla CRT de carga */
 .crt {
   position: fixed;

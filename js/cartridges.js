@@ -76,6 +76,20 @@ window.Cartridges = (function () {
       keyboard: false,
       note: "Para enlazar los celulares el juego debe abrirse por HTTPS y en la misma red Wi-Fi. Sin celular puedes probarlo con el ratón (tecla M en el lobby).",
       palette: { bg: "#02050a", title: "#e6ffff", shadow: "#1462d4", a: "#7fe8ff", b: "#1462d4", c: "#3ff6ff", d: "#ffd23f", e: "#2fa8ff" }
+    },
+    florida: {
+      title: "FLORIDA AR ADVENTURE",
+      lines: ["FLORIDA AR", "ADVENTURE"],
+      tag: "AR/MOVIL",
+      rom: 64,
+      art: "florida",
+      desc: "Un cofre mágico en realidad aumentada abre siete portales a minijuegos arcade por Florida, de Miami a Orlando: retos de 1 a 3 minutos que se juegan con el cuerpo.",
+      genre: "Realidad aumentada · 7 minijuegos",
+      players: "1",
+      control: "Toque, mano o pie",
+      keyboard: false,
+      note: "Hecho para una feria universitaria y pensado para celular: usa la cámara trasera y siempre ofrece control táctil.",
+      palette: { bg: "#0b1026", title: "#ffd54a", shadow: "#1a0b2e", a: "#ffd54a", b: "#ff4fa3", c: "#24d1ff", d: "#ff8a00", e: "#141a3d" }
     }
   };
 
@@ -154,6 +168,25 @@ window.Cartridges = (function () {
       "..a...a..",
       "...a.a...",
       "....a...."
+    ],
+    flamingo: [
+      "..kk......",
+      ".kkkk.....",
+      "k...k.....",
+      "....k.....",
+      "...k......",
+      "...k......",
+      "....k.....",
+      ".....k....",
+      "...kkkkk..",
+      "..kkkkkkkk",
+      "...kkkkkk.",
+      ".....kk...",
+      "......k...",
+      "......k...",
+      "......kkk.",
+      "......k...",
+      "......k..."
     ]
   };
 
@@ -313,6 +346,55 @@ window.Cartridges = (function () {
       ctx.fillRect(0, horizon, 128, 1);
       sprite(ctx, SPRITES.crosshair, { c: P.c, h: "#e6ffff" }, 22, y + vis / 2 - 13, 2);
       sprite(ctx, SPRITES.diamond, { a: P.d, h: "#fff7e6" }, 86, y + vis / 2 - 9, 2);
+    },
+
+    florida(ctx, y, h, vis, P, rand) {
+      const sea = y + vis - 8;
+      const ink = "#1a0b2e";
+      // Atardecer «Arcade tropical»: noche → rosado → naranja
+      dither(ctx, 0, y, 128, 14, P.e, P.b);
+      dither(ctx, 0, y + 14, 128, sea - y - 14, P.b, P.d);
+      ctx.fillStyle = "#ffffff";
+      for (let i = 0; i < 14; i++) ctx.fillRect((rand() * 128) | 0, y + ((rand() * 8) | 0), 1, 1);
+      // Sol con franjas, como en las postales de Miami Beach
+      ctx.fillStyle = P.a;
+      for (let j = -13; j < 0; j++) {
+        if (j >= -6 && j % 2 === 0) continue;
+        const half = Math.round(Math.sqrt(169 - j * j));
+        ctx.fillRect(64 - half, sea + j, half * 2, 1);
+      }
+      // Mar con olas y el reflejo del sol
+      ctx.fillStyle = P.e;
+      ctx.fillRect(0, sea, 128, y + h - sea);
+      ctx.fillStyle = P.c;
+      for (let i = 0; i < 18; i++) ctx.fillRect((rand() * 124) | 0, sea + 2 + ((rand() * 12) | 0), 2 + ((rand() * 5) | 0), 1);
+      ctx.fillStyle = P.a;
+      for (let k = 0; k < 6; k++) {
+        const w = 22 - k * 3;
+        ctx.fillRect(64 - w / 2 + (k % 2 ? 2 : -2), sea + 1 + k * 2, w, 1);
+      }
+      // Isla con palmeras en silueta
+      ctx.fillStyle = ink;
+      ctx.fillRect(4, sea + 1, 30, 2);
+      ctx.fillRect(8, sea, 22, 1);
+      [[22, 24, 1], [10, 16, -1]].forEach(([bx, tall, lean]) => {
+        let tx = bx;
+        for (let t = 0; t <= tall; t++) {
+          tx = bx + lean * Math.round(Math.sin((t / tall) * 1.2) * tall * 0.22);
+          ctx.fillRect(tx, sea - t, 2, 1);
+        }
+        const ty = sea - tall;
+        [[-1, -0.35], [-1, 0.15], [1, -0.35], [1, 0.15], [0.35, -0.8], [-0.4, -0.7]].forEach(([dx, dy]) => {
+          for (let s = 1; s <= tall * 0.42; s++) ctx.fillRect(Math.round(tx + 1 + dx * s), Math.round(ty + dy * s + s * s * 0.045), 1, s < tall * 0.25 ? 2 : 1);
+        });
+      });
+      // Flamenco dentro de un recuadro de seguimiento de AR
+      sprite(ctx, SPRITES.flamingo, { k: ink }, 84, sea - 12, 1);
+      ctx.fillStyle = "#ffffff";
+      [[79, y + 10, 1, 1], [100, y + 10, -1, 1], [79, sea + 7, 1, -1], [100, sea + 7, -1, -1]].forEach(([cx, cy, sx, sy]) => {
+        ctx.fillRect(sx > 0 ? cx : cx - 3, cy, 4, 1);
+        ctx.fillRect(cx, sy > 0 ? cy : cy - 3, 1, 4);
+      });
     }
   };
 

@@ -425,7 +425,10 @@
 
     const R = 7;
     const ARC_Z = 4.4;
-    const STEP = 0.29;
+    // Con más cartuchos el paso se acorta para que el arco siga cabiendo en cuadro.
+    const STEP = Math.min(0.29, 1.25 / (games.length - 1));
+    // Si el arco queda más ancho que el de 5 cartuchos (3,84 a cada lado), la cámara retrocede.
+    const pullBack = Math.max(0, Math.sin(((games.length - 1) / 2) * STEP) * R - 3.84) * 2.7;
     const hitTargets = [];
 
     const carts = games.map((game, i) => {
@@ -778,7 +781,7 @@
         camGoal.pos.copy(camOverride.pos);
         camGoal.look.copy(camOverride.look);
       } else {
-        camGoal.pos.set(sx, 3.5 + k * 1.2, 8.3 + k * 2.8);
+        camGoal.pos.set(sx, 3.5 + k * 1.2, 8.3 + pullBack + k * 2.8);
         camGoal.look.set(sx, 0.95, -0.7);
       }
       const ease = 1 - Math.exp(-dt * (camOverride ? 3 : 4));
