@@ -874,9 +874,39 @@
     ? Promise.race([document.fonts.load(PIXEL_FONT), wait(2500)]).catch(() => {})
     : Promise.resolve();
 
+  // Three.js (119 KiB) y la escena solo se cargan cuando el escenario entra en pantalla:
+  // en el celular eso ocurre al bajar, y la página se pinta antes.
+  const THREE_URL = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+  const THREE_SRI = "sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu";
+
+  const stageInView = new Promise((resolve) => {
+    if (!("IntersectionObserver" in window)) return resolve();
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      io.disconnect();
+      resolve();
+    }, { rootMargin: "0px 0px -35% 0px" });
+    io.observe(stage);
+  });
+
+  function loadThree() {
+    if (window.THREE) return Promise.resolve();
+    return new Promise((resolve) => {
+      const script = document.createElement("script");
+      script.src = THREE_URL;
+      script.integrity = THREE_SRI;
+      script.crossOrigin = "anonymous";
+      script.onload = resolve;
+      script.onerror = resolve; // sin Three.js, initScene() devuelve null y queda la lista
+      document.head.appendChild(script);
+    });
+  }
+
   fontReady.then(() => {
     fontsLoaded = true;
     drawCover();
+    return stageInView;
+  }).then(loadThree).then(() => {
     scene3d = initScene();
     if (scene3d) {
       stage.classList.add("is-ready");

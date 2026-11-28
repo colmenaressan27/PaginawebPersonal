@@ -29,10 +29,9 @@
       span.textContent = word;
       return span;
     });
-    statement.setAttribute("aria-label", statement.textContent.trim());
+    // Las palabras quedan como texto normal: un <p> no admite aria-label y el lector las lee en orden.
     statement.textContent = "";
     words.forEach((span) => {
-      span.setAttribute("aria-hidden", "true");
       statement.appendChild(span);
       statement.appendChild(document.createTextNode(" "));
     });
@@ -41,6 +40,8 @@
       opening.style.setProperty("--title", smooth(0.02, 0.26, p).toFixed(4));
       opening.style.setProperty("--statement", smooth(0.24, 0.36, p).toFixed(4));
       opening.style.setProperty("--leave", smooth(0.92, 1, p).toFixed(4));
+      // Con el título ya desvanecido, su botón deja de recibir clics y foco.
+      opening.classList.toggle("is-past-title", p > 0.2);
       morphGoal = smooth(0.08, 0.42, p);
       const lit = smooth(0.34, 0.9, p) * words.length;
       words.forEach((span, i) => span.classList.toggle("is-lit", i < lit));
@@ -82,7 +83,7 @@
 
   const VERTEX = `
     attribute vec2 aGrid;
-    uniform float uTime, uMorph, uIntro, uAspect, uDpr;
+    uniform float uTime, uMorph, uIntro, uAspect, uDpr, uLift;
     uniform vec2 uMouse;
     varying float vCrest, vAlpha;
 
@@ -113,9 +114,10 @@
       // De superficie a cinta: cada fila se convierte en un trazo de la señal.
       vec2 sample = mix(vec2(x, z), vec2(x * 0.62, v * 1.1), uMorph);
       float env = mix(1.0, sin(u * 3.14159) * 1.05, uMorph);
-      float h = field(sample, uTime) * env * uIntro * mix(1.0, 1.15, uMorph);
+      float h = field(sample, uTime) * env * uIntro * mix(1.0, 1.15, uMorph) * (1.0 + uLift * 0.9);
 
-      vec3 world = vec3(x, h - mix(0.2, 1.75, uMorph), z);
+      // uLift: pulso del botón del nombre, las olas suben y vuelven a caer.
+      vec3 world = vec3(x, h - mix(0.2, 1.75, uMorph) + uLift * 0.35, z);
       float depth;
       vec2 ndc = project(world, pitch, depth);
 
@@ -137,13 +139,12 @@
 
   const FRAGMENT = `
     precision mediump float;
+    uniform vec3 uDeep, uSoft;   // color de la señal; empieza en --violet-deep y --violet-soft
     varying float vCrest, vAlpha;
     void main() {
       float r = length(gl_PointCoord - 0.5) * 2.0;
       float disc = 1.0 - smoothstep(0.35, 1.0, r);
-      vec3 deep = vec3(0.349, 0.192, 0.588);   // --violet-deep
-      vec3 soft = vec3(0.694, 0.592, 0.988);   // --violet-soft
-      vec3 color = mix(deep, soft, vCrest);
+      vec3 color = mix(uDeep, uSoft, vCrest);
       color = mix(color, vec3(0.97), smoothstep(0.82, 1.0, vCrest) * 0.75);
       gl_FragColor = vec4(color, disc * vAlpha * (0.34 + vCrest * 0.66));
     }
@@ -185,12 +186,22 @@
   const uniform = (name) => gl.getUniformLocation(program, name);
   const U = {
     time: uniform("uTime"), morph: uniform("uMorph"), intro: uniform("uIntro"),
-    aspect: uniform("uAspect"), dpr: uniform("uDpr"), mouse: uniform("uMouse")
+    aspect: uniform("uAspect"), dpr: uniform("uDpr"), mouse: uniform("uMouse"),
+    lift: uniform("uLift"), deep: uniform("uDeep"), soft: uniform("uSoft")
   };
 
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE); // suma de luz: las crestas brillan solas
-  gl.clearColor(0.039, 0.039, 0.039, 1);
+
+  // Color actual de la señal (persigue a goal) y pulso de elevación del botón.
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+  let deep = rgb("#593196");
+  let soft = rgb("#b197fc");
+  let bg = rgb("#0a0a0a");
+  let goal = { deep: deep.slice(), soft: soft.slice(), bg: bg.slice() };
+  let lift = 0;
+  let liftGoal = 0;
+  let surgeUntil = 0;
 
   const dpr = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 1.75);
   function resize() {
@@ -209,7 +220,11 @@
     gl.uniform1f(U.time, time);
     gl.uniform1f(U.morph, morph);
     gl.uniform1f(U.intro, intro);
+    gl.uniform1f(U.lift, lift);
     gl.uniform2f(U.mouse, mouseX, mouseY);
+    gl.uniform3fv(U.deep, deep);
+    gl.uniform3fv(U.soft, soft);
+    gl.clearColor(bg[0], bg[1], bg[2], 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.POINTS, 0, COLS * ROWS);
   }
@@ -259,6 +274,15 @@
     morph += (morphGoal - morph) * 0.08;
     mouseX += (goalX - mouseX) * 0.09;
     mouseY += (goalY - mouseY) * 0.09;
+
+    // Pulso del botón: sube rápido, baja despacio y el color cambia mientras tanto.
+    if (now > surgeUntil) liftGoal = 0;
+    lift += (liftGoal - lift) * (liftGoal ? 0.16 : 0.05);
+    for (let i = 0; i < 3; i++) {
+      deep[i] += (goal.deep[i] - deep[i]) * 0.07;
+      soft[i] += (goal.soft[i] - soft[i]) * 0.07;
+      bg[i] += (goal.bg[i] - bg[i]) * 0.07;
+    }
     draw(t * 0.42, morph, smooth(0.1, 1.7, t));
 
     // Código de tiempo vivo del «monitor», a 24 fotogramas por segundo.
@@ -274,4 +298,20 @@
 
   if (reduced) draw(4, 0, 1);
   else requestAnimationFrame(loop);
+
+  /* 6. Cambio de color pedido por el botón del nombre (js/main.js) ---------- */
+  window.heroSignal = {
+    retint(signal) {
+      goal = { deep: rgb(signal.deep), soft: rgb(signal.soft), bg: rgb(signal.bg) };
+      if (reduced) {
+        deep = goal.deep.slice();
+        soft = goal.soft.slice();
+        bg = goal.bg.slice();
+        draw(4, 0, 1);
+        return;
+      }
+      liftGoal = 1;
+      surgeUntil = performance.now() + 380;
+    }
+  };
 })();
